@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import {
   FlatList,
   Pressable,
@@ -14,6 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getAllVerses, getGitaChapters } from '@/src/repositories/gita.repository';
+import { getSavedVerseRefs, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 import type { Verse } from '@/src/types/verse';
 
@@ -27,13 +29,28 @@ export default function FeedScreen() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
 
-  const toggleSaved = useCallback((ref: string) => {
-    setSaved((current) => {
-      const next = new Set(current);
-      if (next.has(ref)) next.delete(ref);
-      else next.add(ref);
-      return next;
-    });
+  useEffect(() => {
+    let active = true;
+    getSavedVerseRefs()
+      .then((references) => {
+        if (active) setSaved(new Set(references));
+      })
+      .catch((error: unknown) => console.error('Could not load saved verses:', error));
+    return () => { active = false; };
+  }, []);
+
+  const handleToggleSaved = useCallback(async (ref: string) => {
+    try {
+      const isSaved = await toggleSavedVerse(ref);
+      setSaved((current) => {
+        const next = new Set(current);
+        if (isSaved) next.add(ref);
+        else next.delete(ref);
+        return next;
+      });
+    } catch (error) {
+      console.error('Could not update saved verse:', error);
+    }
   }, []);
 
   const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -58,7 +75,9 @@ export default function FeedScreen() {
 
           <View style={styles.verseContent}>
             <Text style={styles.chapterLabel}>CHAPTER {item.chapter} · {chapter?.english ?? 'The Gita'}</Text>
-            <Text style={styles.reference}>VERSE {item.ref}</Text>
+            <Pressable onPress={() => router.push(`/verse/${item.ref}`)} accessibilityRole="link">
+              <Text style={styles.reference}>VERSE {item.ref} · VIEW DETAILS</Text>
+            </Pressable>
             <View style={styles.ornament}><View style={styles.ornamentLine} /><Text style={styles.ornamentMark}>✦</Text><View style={styles.ornamentLine} /></View>
             <Text style={styles.sanskrit}>{item.sanskrit}</Text>
             <Text style={styles.transliteration}>{item.iast}</Text>
@@ -80,7 +99,7 @@ export default function FeedScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={isSaved ? `Remove verse ${item.ref} from saved verses` : `Save verse ${item.ref}`}
-              onPress={() => toggleSaved(item.ref)}
+              onPress={() => void handleToggleSaved(item.ref)}
               style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
             >
               <Text style={[styles.saveIcon, isSaved && styles.savedIcon]}>{isSaved ? '◆' : '◇'}</Text>
@@ -90,7 +109,7 @@ export default function FeedScreen() {
         </View>
       </View>
     );
-  }, [chapters, feedHeight, height, language, saved, toggleSaved]);
+  }, [chapters, feedHeight, handleToggleSaved, height, language, saved]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>

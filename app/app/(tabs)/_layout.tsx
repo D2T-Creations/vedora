@@ -28,6 +28,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="saved"
+        options={{
+          title: 'SAVED',
+          tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' }} tintColor={color} size={21} />,
+        }}
+      />
+      <Tabs.Screen
         name="two"
         options={{
           title: 'CHAPTERS',

@@ -33,8 +33,10 @@
 - [x] Replace starter template screens with Vedora reading feed and chapter browser using the bundled corpus.
 - [x] Add swipe-paged verse feed with Sanskrit, IAST, English/Hindi meaning switch and in-session save interaction.
 - [x] Apply Vedora dark devotional theme and app branding.
-- [ ] Persist saved verses and reading position across app restarts.
-- [ ] Add chapter-to-verse navigation and full verse detail screen.
+- [x] Persist saved verses locally with Expo SQLite and add a Saved tab.
+- [x] Add chapter-to-verse navigation and individual verse detail screens.
+- [x] Display corpus publisher and source attribution on verse detail screens.
+- [ ] Persist reading position across app restarts.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -46,4 +48,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Implement persistent bookmarks and chapter/verse navigation, then add the full verse detail experience with explicit source attribution.
+Persist reading position, then add automated tests and review the scripture source/licensing before release.

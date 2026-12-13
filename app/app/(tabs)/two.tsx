@@ -1,4 +1,5 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getGitaChapters } from '@/src/repositories/gita.repository';
@@ -20,7 +21,7 @@ export default function ChaptersScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}>
+          <Pressable accessibilityRole="button" onPress={() => router.push(`/chapter/${item.n}`)} style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}>
             <View style={styles.chapterNumber}><Text style={styles.numberText}>{String(item.n).padStart(2, '0')}</Text></View>
             <View style={styles.chapterCopy}>
               <Text style={styles.chapterName}>{item.english}</Text>
