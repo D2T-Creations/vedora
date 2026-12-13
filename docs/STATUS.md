@@ -43,6 +43,7 @@
 - [x] Add native verse sharing with Sanskrit, transliteration, selected translation and source attribution.
 - [x] Add deterministic daily verse selection and a dedicated daily verse screen with language switch, save and share actions.
 - [x] Add opt-in local daily reading reminders, persisted reminder preferences and a settings screen with 15-minute time controls.
+- [x] Track distinct verses read per local day, calculate current/best reading streaks and persist an adjustable daily verse goal (1–10).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 

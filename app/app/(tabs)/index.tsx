@@ -15,9 +15,10 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getAllVerses, getGitaChapters } from '@/src/repositories/gita.repository';
-import { getLastReadVerseRef, getSavedVerseRefs, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
+import { getDailyReadingGoal, getLastReadVerseRef, getReadingActivityDates, getSavedVerseRefs, getTodayReadVerseCount, recordReadVerse, saveDailyReadingGoal, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 import type { Verse } from '@/src/types/verse';
+import { calculateReadingStats, toLocalDateKey } from '@/src/utils/reading-stats';
 
 export default function FeedScreen() {
   const verses = useMemo(() => getAllVerses(), []);
@@ -25,6 +26,8 @@ export default function FeedScreen() {
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [activeIndex, setActiveIndex] = useState(0);
   const [progressLoaded, setProgressLoaded] = useState(false);
+  const [readingStats, setReadingStats] = useState({ todayCount: 0, currentStreak: 0, bestStreak: 0, totalReadingDays: 0 });
+  const [dailyGoal, setDailyGoal] = useState(1);
   const listRef = useRef<FlatList<Verse>>(null);
   const [feedHeight, setFeedHeight] = useState(0);
   const [language, setLanguage] = useState<'english' | 'hindi'>('english');
@@ -40,6 +43,21 @@ export default function FeedScreen() {
       .catch((error: unknown) => console.error('Could not load saved verses:', error));
     return () => { active = false; };
   }, []);
+
+  const refreshReadingStats = useCallback(async () => {
+    const today = toLocalDateKey();
+    const [activityDates, todayCount, goal] = await Promise.all([
+      getReadingActivityDates(),
+      getTodayReadVerseCount(today),
+      getDailyReadingGoal(),
+    ]);
+    setReadingStats(calculateReadingStats(activityDates, today, todayCount));
+    setDailyGoal(goal);
+  }, []);
+
+  useEffect(() => {
+    void refreshReadingStats().catch((error: unknown) => console.error('Could not load reading stats:', error));
+  }, [refreshReadingStats]);
 
   useEffect(() => {
     let active = true;
@@ -62,6 +80,13 @@ export default function FeedScreen() {
     listRef.current?.scrollToIndex({ index: activeIndex, animated: false });
   }, [activeIndex, feedHeight, progressLoaded]);
 
+  useEffect(() => {
+    if (!progressLoaded || !feedHeight || !verses[activeIndex]) return;
+    void recordReadVerse(verses[activeIndex].ref, toLocalDateKey())
+      .then(refreshReadingStats)
+      .catch((error: unknown) => console.error('Could not record current reading activity:', error));
+  }, [activeIndex, feedHeight, progressLoaded, refreshReadingStats, verses]);
+
   const handleToggleSaved = useCallback(async (ref: string) => {
     try {
       const isSaved = await toggleSavedVerse(ref);
@@ -83,7 +108,17 @@ export default function FeedScreen() {
     void saveLastReadVerseRef(verses[index].ref).catch((error: unknown) => {
       console.error('Could not save reading progress:', error);
     });
-  }, [feedHeight, verses.length]);
+  }, [feedHeight, verses]);
+
+  const changeDailyGoal = useCallback(async (nextGoal: number) => {
+    const next = Math.min(10, Math.max(1, nextGoal));
+    setDailyGoal(next);
+    try {
+      await saveDailyReadingGoal(next);
+    } catch (error) {
+      console.error('Could not save daily reading goal:', error);
+    }
+  }, []);
 
   const renderVerse: ListRenderItem<Verse> = useCallback(({ item, index }) => {
     const chapter = chapters.find((entry) => entry.n === item.chapter);
@@ -155,6 +190,27 @@ export default function FeedScreen() {
         <Text style={styles.dailyLinkText}>✦  OPEN TODAY'S VERSE  <Text style={styles.dailyArrow}>→</Text></Text>
       </Pressable>
 
+      <View style={styles.progressCard}>
+        <View style={styles.streakBlock}>
+          <Text style={styles.streakNumber}>🔥 {readingStats.currentStreak}</Text>
+          <Text style={styles.progressLabel}>DAY STREAK</Text>
+          <Text style={styles.progressMeta}>Best: {readingStats.bestStreak}</Text>
+        </View>
+        <View style={styles.progressDivider} />
+        <View style={styles.goalBlock}>
+          <View style={styles.goalTop}>
+            <Text style={styles.goalCount}>{readingStats.todayCount}/{dailyGoal}</Text>
+            <Text style={styles.progressLabel}>TODAY</Text>
+          </View>
+          <View style={styles.goalControls}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Decrease daily verse goal" disabled={dailyGoal <= 1} onPress={() => void changeDailyGoal(dailyGoal - 1)} style={styles.goalAdjust}><Text style={styles.goalAdjustText}>−</Text></Pressable>
+            <Text style={styles.goalHint}>VERSE GOAL</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Increase daily verse goal" disabled={dailyGoal >= 10} onPress={() => void changeDailyGoal(dailyGoal + 1)} style={styles.goalAdjust}><Text style={styles.goalAdjustText}>+</Text></Pressable>
+          </View>
+          <View style={styles.goalTrack}><View style={[styles.goalFill, { width: `${Math.min(100, (readingStats.todayCount / dailyGoal) * 100)}%` }]} /></View>
+        </View>
+      </View>
+
       <View style={styles.sectionHeading}>
         <View>
           <Text style={styles.sectionKicker}>A MOMENT OF STILLNESS</Text>
@@ -205,6 +261,21 @@ const styles = StyleSheet.create({
   dailyLink: { marginHorizontal: 24, marginBottom: 17, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#665338', backgroundColor: '#171B25' },
   dailyLinkText: { color: colors.antiqueGold, fontSize: 9, fontWeight: '600', letterSpacing: 1.3, textAlign: 'center' },
   dailyArrow: { color: colors.saffron, fontSize: 13 },
+  progressCard: { marginHorizontal: 24, marginBottom: 17, padding: 13, borderRadius: 16, borderWidth: 1, borderColor: '#263149', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
+  streakBlock: { width: 92 },
+  streakNumber: { color: colors.textPrimary, fontSize: 20, fontWeight: '700' },
+  progressLabel: { color: colors.antiqueGold, fontSize: 8, letterSpacing: 1.1, marginTop: 3 },
+  progressMeta: { color: '#718099', fontSize: 9, marginTop: 4 },
+  progressDivider: { width: 1, height: 48, backgroundColor: '#29344A', marginHorizontal: 12 },
+  goalBlock: { flex: 1 },
+  goalTop: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  goalCount: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  goalControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 },
+  goalHint: { color: '#718099', fontSize: 8, letterSpacing: 1 },
+  goalAdjust: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#29344A', alignItems: 'center', justifyContent: 'center' },
+  goalAdjustText: { color: colors.antiqueGold, fontSize: 15, lineHeight: 18 },
+  goalTrack: { height: 3, borderRadius: 2, backgroundColor: '#29344A', marginTop: 7, overflow: 'hidden' },
+  goalFill: { height: 3, borderRadius: 2, backgroundColor: colors.saffron },
   sectionHeading: { paddingHorizontal: 24, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   sectionKicker: { color: colors.saffron, fontSize: 9, letterSpacing: 2, marginBottom: 6 },
   sectionTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: '600', letterSpacing: -0.4 },

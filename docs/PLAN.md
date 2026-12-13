@@ -27,7 +27,7 @@
 - [x] Daily verse and opt-in notifications.
 - [ ] Audio recitation and lifecycle handling.
 - [ ] Share card generation and native share sheet.
-- [ ] Reading progress and gentle goals.
+- [x] Reading progress and gentle goals.
 - [ ] Accessibility, localization and low-end Android optimization.
 
 ## Phase 4 — Release readiness

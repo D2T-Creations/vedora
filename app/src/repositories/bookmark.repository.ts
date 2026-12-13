@@ -13,6 +13,16 @@ async function getDatabase() {
           verse_ref TEXT PRIMARY KEY NOT NULL,
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS reading_activity (
+          activity_date TEXT NOT NULL,
+          verse_ref TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (activity_date, verse_ref)
+        );
+        CREATE TABLE IF NOT EXISTS reading_goal_preferences (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          daily_goal INTEGER NOT NULL DEFAULT 1 CHECK (daily_goal BETWEEN 1 AND 10)
+        );
         CREATE TABLE IF NOT EXISTS reminder_preferences (
           id INTEGER PRIMARY KEY CHECK (id = 1),
           enabled INTEGER NOT NULL DEFAULT 0,
@@ -31,6 +41,56 @@ async function getDatabase() {
   }
 
   return databasePromise;
+}
+
+export interface ReadingStats {
+  todayCount: number;
+  currentStreak: number;
+  bestStreak: number;
+  totalReadingDays: number;
+}
+
+export async function recordReadVerse(reference: string, activityDate: string): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync(
+    'INSERT OR IGNORE INTO reading_activity (activity_date, verse_ref) VALUES (?, ?)',
+    activityDate,
+    reference,
+  );
+}
+
+export async function getReadingActivityDates(): Promise<string[]> {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ activity_date: string }>(
+    'SELECT DISTINCT activity_date FROM reading_activity ORDER BY activity_date DESC',
+  );
+  return rows.map((row) => row.activity_date);
+}
+
+export async function getTodayReadVerseCount(activityDate: string): Promise<number> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM reading_activity WHERE activity_date = ?',
+    activityDate,
+  );
+  return row?.count ?? 0;
+}
+
+export async function getDailyReadingGoal(): Promise<number> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ daily_goal: number }>(
+    'SELECT daily_goal FROM reading_goal_preferences WHERE id = 1',
+  );
+  return row?.daily_goal ?? 1;
+}
+
+export async function saveDailyReadingGoal(goal: number): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync(
+    `INSERT INTO reading_goal_preferences (id, daily_goal) VALUES (1, ?)
+     ON CONFLICT(id) DO UPDATE SET daily_goal = excluded.daily_goal`,
+    Math.min(10, Math.max(1, Math.round(goal))),
+  );
 }
 
 export interface ReminderPreferences {

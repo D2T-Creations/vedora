@@ -12,6 +12,19 @@ test('bookmark table uses unique verse references and creation timestamps', () =
   assert.match(repository, /created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP/);
 });
 
+test('reading activity records each verse once per local calendar day', () => {
+  assert.match(repository, /CREATE TABLE IF NOT EXISTS reading_activity/);
+  assert.match(repository, /PRIMARY KEY \(activity_date, verse_ref\)/);
+  assert.match(repository, /INSERT OR IGNORE INTO reading_activity \(activity_date, verse_ref\) VALUES \(\?, \?\)/);
+  assert.match(repository, /SELECT DISTINCT activity_date FROM reading_activity ORDER BY activity_date DESC/);
+});
+
+test('daily verse goal is persisted and constrained between one and ten', () => {
+  assert.match(repository, /daily_goal INTEGER NOT NULL DEFAULT 1 CHECK \(daily_goal BETWEEN 1 AND 10\)/);
+  assert.match(repository, /ON CONFLICT\(id\) DO UPDATE SET daily_goal = excluded\.daily_goal/);
+  assert.match(repository, /Math\.min\(10, Math\.max\(1, Math\.round\(goal\)\)\)/);
+});
+
 test('saved verses are ordered newest first with deterministic tie ordering', () => {
   assert.match(repository, /SELECT verse_ref FROM bookmarks ORDER BY created_at DESC, verse_ref ASC/);
 });
