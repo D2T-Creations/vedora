@@ -4,6 +4,34 @@ export interface ReadingStreakSummary {
   totalReadingDays: number;
 }
 
+function toDateKey(dayNumber: number): string {
+  const date = new Date(dayNumber * 86_400_000);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** Build a fixed 28-day activity window ending on the supplied local calendar date. */
+export function buildReadingCalendar(activityDates: string[], today: string): ReadingCalendarDay[] {
+  const todayNumber = toDayNumber(today);
+  if (todayNumber === null) return [];
+  const activeDays = new Set(activityDates.map(toDayNumber).filter((day): day is number => day !== null));
+  return Array.from({ length: 28 }, (_, index) => {
+    const day = todayNumber - 27 + index;
+    return {
+      date: toDateKey(day),
+      dayNumber: new Date(day * 86_400_000).getUTCDate(),
+      active: activeDays.has(day),
+      isToday: day === todayNumber,
+    };
+  });
+}
+
+export interface ReadingCalendarDay {
+  date: string;
+  dayNumber: number;
+  active: boolean;
+  isToday: boolean;
+}
+
 function toDayNumber(dateKey: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
   const [year, month, day] = dateKey.split('-').map(Number);

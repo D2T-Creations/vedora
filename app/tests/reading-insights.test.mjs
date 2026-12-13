@@ -15,6 +15,15 @@ test('reading streak summary deduplicates dates and validates calendar days', ()
   assert.match(helper, /bestStreak = Math\.max\(bestStreak, run\)/);
 });
 
+test('reading calendar creates a 28-day window with active days and a today marker', () => {
+  assert.match(helper, /export function buildReadingCalendar\(activityDates: string\[\], today: string\)/);
+  assert.match(helper, /length: 28/);
+  assert.match(helper, /active: activeDays\.has\(day\)/);
+  assert.match(helper, /isToday: day === todayNumber/);
+  assert.match(screen, /YOUR READING RHYTHM/);
+  assert.match(screen, /calendar\.map\(\(day\)/);
+});
+
 test('reading insights screen uses local activity and exposes history navigation', () => {
   assert.match(screen, /getReadingActivityDates/);
   assert.match(screen, /getChapterReadingProgress/);

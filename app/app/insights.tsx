@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { getGitaChapters } from '@/src/repositories/gita.repository';
 import { getChapterReadingProgress, getReadingActivityDates } from '@/src/repositories/bookmark.repository';
 import type { ChapterReadingProgress } from '@/src/repositories/bookmark.repository';
-import { summarizeReadingStreaks, type ReadingStreakSummary } from '@/src/features/reading/insights';
+import { buildReadingCalendar, summarizeReadingStreaks, type ReadingCalendarDay, type ReadingStreakSummary } from '@/src/features/reading/insights';
 import { colors } from '@/src/theme/colors';
 
 function localDateKey() {
@@ -16,6 +16,7 @@ function localDateKey() {
 export default function ReadingInsightsScreen() {
   const [progress, setProgress] = useState<ChapterReadingProgress[]>([]);
   const [streaks, setStreaks] = useState<ReadingStreakSummary>({ currentStreak: 0, bestStreak: 0, totalReadingDays: 0 });
+  const [calendar, setCalendar] = useState<ReadingCalendarDay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const chapters = useMemo(() => getGitaChapters(), []);
@@ -27,6 +28,7 @@ export default function ReadingInsightsScreen() {
       const [chapterProgress, activityDates] = await Promise.all([getChapterReadingProgress(), getReadingActivityDates()]);
       setProgress(chapterProgress);
       setStreaks(summarizeReadingStreaks(activityDates, localDateKey()));
+      setCalendar(buildReadingCalendar(activityDates, localDateKey()));
     } catch (cause) {
       console.error('Could not load reading insights:', cause);
       setError(true);
@@ -71,6 +73,18 @@ export default function ReadingInsightsScreen() {
             <View style={styles.metricCard}><Text style={styles.metricValue}>{chaptersCompleted}<Text style={styles.smallTotal}> / 18</Text></Text><Text style={styles.metricLabel}>CHAPTERS COMPLETE</Text><Text style={styles.metricHint}>all verses explored</Text></View>
           </View>
 
+          <View style={styles.calendarCard}>
+            <View style={styles.calendarHeader}><Text style={styles.calendarTitle}>YOUR READING RHYTHM</Text><Text style={styles.calendarRange}>LAST 28 DAYS</Text></View>
+            <View style={styles.calendarGrid}>
+              {calendar.map((day) => (
+                <View key={day.date} accessibilityLabel={`${day.date}: ${day.active ? 'reading activity' : 'no reading activity'}${day.isToday ? ', today' : ''}`} style={[styles.calendarDay, day.active && styles.calendarActive, day.isToday && styles.calendarToday]}>
+                  <Text style={[styles.calendarDayText, day.active && styles.calendarActiveText]}>{day.dayNumber}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={styles.calendarLegend}><View style={styles.legendDot} /><Text style={styles.legendText}>A day you read at least one verse</Text></View>
+          </View>
+
           <View style={styles.note}><Text style={styles.noteTitle}>A NOTE ON YOUR NUMBERS</Text><Text style={styles.noteText}>Progress counts unique verses opened and recorded on this device. Re-reading a verse on another day builds your reading streak, not your verse total.</Text></View>
           <Pressable accessibilityRole="link" onPress={() => router.push('/history')} style={styles.historyLink}><Text style={styles.historyText}>VIEW YOUR READING HISTORY →</Text></Pressable>
         </ScrollView>
@@ -98,6 +112,19 @@ const styles = StyleSheet.create({
   metricCard: { flex: 1, minHeight: 108, padding: 16, borderRadius: 17, borderWidth: 1, borderColor: '#263149', backgroundColor: colors.surface, justifyContent: 'center' },
   metricValue: { color: colors.textPrimary, fontSize: 29, fontWeight: '700', marginBottom: 7 },
   smallTotal: { color: '#78869D', fontSize: 14 },
+  calendarCard: { padding: 18, borderRadius: 18, borderWidth: 1, borderColor: '#263149', backgroundColor: colors.surface, marginTop: 2 },
+  calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  calendarTitle: { color: colors.antiqueGold, fontSize: 8, letterSpacing: 1.3 },
+  calendarRange: { color: '#78869D', fontSize: 8, letterSpacing: 1 },
+  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  calendarDay: { width: '12%', aspectRatio: 1, borderRadius: 9, backgroundColor: '#202A3C', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
+  calendarActive: { backgroundColor: '#59442C', borderColor: '#8D642D' },
+  calendarToday: { borderColor: colors.saffron, borderWidth: 1.5 },
+  calendarDayText: { color: '#78869D', fontSize: 10 },
+  calendarActiveText: { color: '#F4D8A4', fontWeight: '700' },
+  calendarLegend: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+  legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#8D642D' },
+  legendText: { color: colors.textSecondary, fontSize: 9 },
   metricHint: { color: '#78869D', fontSize: 9, marginTop: 5 },
   note: { padding: 17, borderRadius: 17, backgroundColor: '#151C2B', borderWidth: 1, borderColor: '#29344A', marginTop: 4 },
   noteTitle: { color: colors.antiqueGold, fontSize: 8, letterSpacing: 1.4 },
