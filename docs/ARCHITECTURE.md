@@ -78,7 +78,7 @@ reels/
 │   │   └── utils/
 │   ├── assets/
 │   └── package.json
-├── web/                    # Future Next.js web experience (not initialized)
+├── web/                    # Next.js web experience (initialized; scope TBD)
 ├── supabase/               # Postgres migrations, seed scripts and Edge Functions
 ├── content/                # reviewed import manifests; no unlicensed media
 └── docs/
@@ -118,7 +118,7 @@ Not for the MVP. Supabase is the backend: Postgres handles structured scripture/
 
 Do not create an empty custom `api/` server just to proxy Supabase. Introduce `api/` (FastAPI is a good fit) only when we need substantial server-side capabilities such as a retrieval-augmented AI assistant, long-running jobs, complex integrations, or a domain API that is not appropriate for Edge Functions. Keep service-role credentials server-side only.
 
-The `web/` folder is reserved for a future Next.js site/reader/admin experience; its exact scope should be decided before initializing the framework.
+The `web/` folder now hosts an initialized Next.js site/reader/admin experience (Next.js 16, React 19, TypeScript, Tailwind CSS 4, App Router under `web/src/app/`); its exact product scope is still to be decided.
 
 ## 9. Environments and delivery
 

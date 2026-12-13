@@ -3,6 +3,7 @@
 ## Phase 0 — Foundation (current)
 - [x] Create Expo Router tabs application in `app/`.
 - [x] Reserve `web/` for the future web experience.
+- [x] Initialize `web/` with Next.js + TypeScript (App Router, Tailwind, ESLint); decide web scope (marketing site, reader, or admin).
 - [x] Create root `supabase/` workspace for migrations, functions and seed content.
 - [ ] Install and verify core mobile dependencies.
 - [ ] Add app source structure, theme and environment example.

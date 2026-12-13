@@ -6,9 +6,9 @@
 ## Current workspace
 - Root: `reels/`
 - Mobile app: `app/`
-- Web workspace: `web/` (placeholder; framework/scope not initialized)
+- Web workspace: `web/` (Next.js 16 + React 19 + TypeScript + Tailwind, initialized; product scope — marketing site, reader, or admin — still to be decided)
 - Backend: `supabase/` (Supabase-first; no separate API server currently)
-- Framework: Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router.
+- Framework: Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router; `web/` uses Next.js 16.5.1, React 19.3.1, TypeScript 5, Tailwind CSS 4.
 - Template: Expo Router tabs.
 - Node used for scaffold: v22.19.0 from `~/.nvm/versions/node/v22.19.0/bin`.
 - Root system Node resolves to v18.13.0; use Node 22 for Expo commands.
@@ -46,6 +46,7 @@
 - [x] Track distinct verses read per local day, calculate current/best reading streaks and persist an adjustable daily verse goal (1–10).
 - [x] Add offline search across Sanskrit, IAST, English, Hindi, verse references, chapter names and related term definitions.
 - [x] Add chapter-level audio player, seek controls, playback progress and app-background pause handling; recording URLs remain unset until licensed media is approved.
+- [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
