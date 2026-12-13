@@ -51,6 +51,7 @@
 - [x] Defer full-corpus search matching while typing and tune virtualized search-list batches to reduce UI-thread pressure; device profiling remains open.
 - [x] Optimize the 700-verse feed's chapter metadata lookup and stabilize its fixed-height item-layout callback; keep native font scaling enabled.
 - [x] Allow verse content to scroll inside the feed card when system text scaling makes Sanskrit or translations exceed the available space; native font scaling remains enabled.
+- [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles. EAS cloud builds still require owner account setup and credentials.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
@@ -63,4 +64,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Run physical-device checks for large system text, nested feed/content scrolling, TalkBack and low-end Android rendering. Keep the bundled corpus and SQLite as the offline-first foundation; defer Supabase until accounts and cross-device sync are in scope.
+Run physical-device checks for large system text, nested feed/content scrolling, TalkBack and low-end Android rendering; then verify an EAS preview build under the owner's Expo account. Keep the bundled corpus and SQLite as the offline-first foundation; defer Supabase until accounts and cross-device sync are in scope.
