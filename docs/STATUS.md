@@ -62,6 +62,7 @@
 - [x] Add a 28-day activity calendar to reading insights, with active reading days and a today marker.
 - [x] Make each calendar day open its date-filtered local reading history, including an empty-day state.
 - [x] Show a home-screen resume action for the last-read verse and jump back to it in the feed.
+- [x] Add a confirmed local reading-history reset; saved verses and reminder preferences remain intact.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.

@@ -44,6 +44,7 @@
 - [x] Add a 28-day local reading activity calendar to the insights screen.
 - [x] Make calendar days open the corresponding date-filtered reading history.
 - [x] Add a one-tap home-screen action to resume the last-read verse.
+- [x] Add an explicit local reading-history reset that preserves bookmarks and preferences.
 - [ ] Analytics and crash monitoring with consent/privacy review.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles.
 - [ ] Verify internal/production EAS builds with the project owner account and credentials.

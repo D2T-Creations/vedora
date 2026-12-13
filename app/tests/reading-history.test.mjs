@@ -21,3 +21,13 @@ test('reading history screen groups dates and links each recorded verse', () => 
   assert.match(layout, /name="history"/);
   assert.match(settings, /router\.push\('\/history'\)/);
 });
+
+test('reading history can be cleared without deleting bookmarks or preferences', () => {
+  const resetMethod = repository.match(/export async function clearReadingHistory[\s\S]*?\n}/)?.[0] ?? '';
+  assert.match(resetMethod, /DELETE FROM reading_activity/);
+  assert.match(resetMethod, /DELETE FROM reading_progress/);
+  assert.doesNotMatch(resetMethod, /DELETE FROM bookmarks|DELETE FROM reminder_preferences|DELETE FROM reading_goal_preferences/);
+  assert.match(settings, /Clear reading history\?/);
+  assert.match(settings, /Saved verses and reminder settings will stay/);
+  assert.match(settings, /accessibilityLabel="Clear reading history and progress"/);
+});

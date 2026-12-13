@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, SafeAreaView, StyleSheet, Switch, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
-import { getReminderPreferences, saveReminderPreferences, type ReminderPreferences } from '@/src/repositories/bookmark.repository';
+import { clearReadingHistory, getReminderPreferences, saveReminderPreferences, type ReminderPreferences } from '@/src/repositories/bookmark.repository';
 import { cancelDailyReminder, scheduleDailyReminder } from '@/src/services/reminders';
 import { colors } from '@/src/theme/colors';
 
@@ -20,12 +21,36 @@ export default function SettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    let active = true;
     getReminderPreferences()
-      .then(setPreferences)
+      .then((value) => { if (active) setPreferences(value); })
       .catch((error: unknown) => console.error('Could not load reminder settings:', error))
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []));
+
+  const confirmClearHistory = () => {
+    Alert.alert(
+      'Clear reading history?',
+      'This removes your reading activity, streaks, chapter progress and last-read position from this device. Saved verses and reminder settings will stay.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear history',
+          style: 'destructive',
+          onPress: () => {
+            void clearReadingHistory()
+              .then(() => Alert.alert('Reading history cleared', 'Your saved verses and reminder settings were not changed.'))
+              .catch((error: unknown) => {
+                console.error('Could not clear reading history:', error);
+                Alert.alert('Could not clear history', 'Please try again.');
+              });
+          },
+        },
+      ],
+    );
+  };
 
   const updateTime = async (minutesDelta: number) => {
     const totalMinutes = (preferences.hour * 60 + preferences.minute + minutesDelta + 1440) % 1440;
@@ -78,7 +103,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
         <Text style={styles.kicker}>MAKE SPACE FOR WISDOM</Text>
         <Text style={styles.title}>Settings.</Text>
@@ -116,15 +141,22 @@ export default function SettingsScreen() {
         <Pressable accessibilityRole="link" onPress={() => router.push('/insights')} style={styles.aboutLink}>
           <Text style={styles.aboutLinkText}>YOUR READING INSIGHTS →</Text>
         </Pressable>
+        <View style={styles.dataCard}>
+          <Text style={styles.noteTitle}>LOCAL READING DATA</Text>
+          <Text style={styles.noteText}>Reading history, streaks and your last-read position stay on this device. You can clear them without removing saved verses or reminder preferences.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear reading history and progress" onPress={confirmClearHistory} style={styles.clearButton}>
+            <Text style={styles.clearButtonText}>CLEAR READING HISTORY</Text>
+          </Pressable>
+        </View>
         <Text style={styles.footer}>VEDORA · ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 24, paddingTop: 14 },
+  content: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 32 },
   back: { color: colors.antiqueGold, fontSize: 10, letterSpacing: 1.5, marginBottom: 30 },
   kicker: { color: colors.saffron, fontSize: 9, letterSpacing: 1.8 },
   title: { color: colors.textPrimary, fontSize: 34, fontWeight: '700', letterSpacing: -1, marginTop: 8 },
@@ -147,5 +179,8 @@ const styles = StyleSheet.create({
   noteText: { color: colors.textSecondary, fontSize: 12, lineHeight: 20, marginTop: 8 },
   aboutLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   aboutLinkText: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 1, fontWeight: '600' },
+  dataCard: { marginTop: 16, padding: 17, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#263149' },
+  clearButton: { minHeight: 44, marginTop: 14, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#8B4545', alignItems: 'center', justifyContent: 'center' },
+  clearButtonText: { color: '#E7A3A3', fontSize: 9, fontWeight: '700', letterSpacing: 1.1 },
   footer: { color: '#56647A', fontSize: 8, letterSpacing: 1.4, textAlign: 'center', marginTop: 34 },
 });

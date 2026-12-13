@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import {
   FlatList,
   Pressable,
@@ -62,15 +62,19 @@ export default function FeedScreen() {
     void refreshReadingStats().catch((error: unknown) => console.error('Could not load reading stats:', error));
   }, [refreshReadingStats]);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
+    setProgressLoaded(false);
     getLastReadVerseRef()
       .then((reference) => {
         if (!active) return;
         const index = reference ? verses.findIndex((verse) => verse.ref === reference) : -1;
         if (index >= 0) {
           setActiveIndex(index);
-          setResumeReference(reference);
+          setResumeReference(reference ?? null);
+        } else {
+          setActiveIndex(0);
+          setResumeReference(null);
         }
         setProgressLoaded(true);
       })
@@ -79,7 +83,7 @@ export default function FeedScreen() {
         if (active) setProgressLoaded(true);
       });
     return () => { active = false; };
-  }, [verses]);
+  }, [verses]));
 
   useEffect(() => {
     if (!progressLoaded || !feedHeight || activeIndex === 0) return;

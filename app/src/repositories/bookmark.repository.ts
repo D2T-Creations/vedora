@@ -88,6 +88,15 @@ export async function getReadingHistory(limit = 100): Promise<ReadingHistoryEntr
   return rows.map((row) => ({ activityDate: row.activity_date, verseRef: row.verse_ref }));
 }
 
+/** Clear reading activity and the saved resume position without touching bookmarks or preferences. */
+export async function clearReadingHistory(): Promise<void> {
+  const database = await getDatabase();
+  await database.withTransactionAsync(async () => {
+    await database.runAsync('DELETE FROM reading_activity');
+    await database.runAsync('DELETE FROM reading_progress');
+  });
+}
+
 export interface ReadingStats {
   todayCount: number;
   currentStreak: number;

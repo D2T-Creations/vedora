@@ -14,7 +14,7 @@ test('chapter resume query is parameterized, bounded to valid chapters and uniqu
 });
 
 test('home feed exposes a one-tap resume action for the last-read verse', () => {
-  assert.match(feed, /setResumeReference\(reference\)/);
+  assert.match(feed, /setResumeReference\(reference \?\? null\)/);
   assert.match(feed, /PICK UP WHERE YOU LEFT OFF/);
   assert.match(feed, /accessibilityLabel=\{`Continue reading at Bhagavad Gita/);
   assert.match(feed, /listRef\.current\?\.scrollToIndex\(\{ index: resumeIndex, animated: true \}\)/);
