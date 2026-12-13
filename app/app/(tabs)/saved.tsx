@@ -50,7 +50,7 @@ export default function SavedScreen() {
         )}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Pressable style={styles.cardContent} onPress={() => router.push(`/verse/${item.ref}`)}>
+            <Pressable accessibilityRole="link" accessibilityLabel={`Read saved verse ${item.ref}`} style={styles.cardContent} onPress={() => router.push(`/verse/${item.ref}`)}>
               <Text style={styles.reference}>BHAGAVAD GITA · {item.ref}</Text>
               <Text style={styles.sanskrit} numberOfLines={2}>{item.sanskrit}</Text>
               <Text style={styles.meaning} numberOfLines={3}>{item.english}</Text>
@@ -84,6 +84,6 @@ const styles = StyleSheet.create({
   sanskrit: { color: '#F5E8D0', fontSize: 20, lineHeight: 34, textAlign: 'center', marginVertical: 4 },
   meaning: { color: '#D7DFEA', fontSize: 13, lineHeight: 21 },
   openLabel: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 1.4, marginTop: 5 },
-  removeButton: { alignSelf: 'flex-end', paddingTop: 14, paddingLeft: 16 },
+  removeButton: { alignSelf: 'flex-end', paddingTop: 14, paddingLeft: 16, minHeight: 44, justifyContent: 'center' },
   removeText: { color: '#A9B2C3', fontSize: 9, letterSpacing: 1.2 },
 });

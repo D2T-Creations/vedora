@@ -79,7 +79,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.content}>
-        <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
         <Text style={styles.kicker}>MAKE SPACE FOR WISDOM</Text>
         <Text style={styles.title}>Settings.</Text>
         <Text style={styles.subtitle}>A gentle nudge, only when you want one.</Text>
@@ -90,13 +90,13 @@ export default function SettingsScreen() {
               <Text style={styles.cardTitle}>Daily reading reminder</Text>
               <Text style={styles.cardDescription}>A quiet notification with a reminder to read today's verse.</Text>
             </View>
-            {loading || saving ? <ActivityIndicator color={colors.saffron} /> : <Switch value={preferences.enabled} onValueChange={(value) => void toggleReminder(value)} trackColor={{ false: '#354158', true: '#8D642D' }} thumbColor={preferences.enabled ? colors.saffron : '#D8DCE4'} accessibilityLabel="Enable daily reading reminder" />}
+            {loading || saving ? <ActivityIndicator color={colors.saffron} accessibilityLabel="Updating reminder settings" /> : <Switch value={preferences.enabled} onValueChange={(value) => void toggleReminder(value)} trackColor={{ false: '#354158', true: '#8D642D' }} thumbColor={preferences.enabled ? colors.saffron : '#D8DCE4'} accessibilityRole="switch" accessibilityLabel="Enable daily reading reminder" accessibilityHint="Schedules or cancels your daily local notification" />}
           </View>
           <View style={styles.divider} />
           <Text style={styles.timeLabel}>REMIND ME EVERY DAY AT</Text>
           <View style={styles.timePicker}>
             <Pressable accessibilityRole="button" accessibilityLabel="Earlier by 15 minutes" onPress={() => void updateTime(-15)} style={styles.timeAdjust}><Text style={styles.adjustText}>−</Text></Pressable>
-            <Text style={styles.time}>{formatTime(preferences.hour, preferences.minute)}</Text>
+            <Text accessibilityLiveRegion="polite" accessibilityLabel={`Reminder time ${formatTime(preferences.hour, preferences.minute)}`} style={styles.time}>{formatTime(preferences.hour, preferences.minute)}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Later by 15 minutes" onPress={() => void updateTime(15)} style={styles.timeAdjust}><Text style={styles.adjustText}>+</Text></Pressable>
           </View>
           <Text style={styles.helper}>Use + and − to adjust in 15-minute steps.</Text>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#29344A', marginVertical: 20 },
   timeLabel: { color: colors.saffron, fontSize: 9, letterSpacing: 1.5, textAlign: 'center' },
   timePicker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, marginTop: 16 },
-  timeAdjust: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#29344A', alignItems: 'center', justifyContent: 'center' },
+  timeAdjust: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#29344A', alignItems: 'center', justifyContent: 'center' },
   adjustText: { color: colors.antiqueGold, fontSize: 24, lineHeight: 27 },
   time: { color: colors.textPrimary, fontSize: 28, fontWeight: '600', minWidth: 112, textAlign: 'center', fontVariant: ['tabular-nums'] },
   helper: { color: '#718099', fontSize: 10, textAlign: 'center', marginTop: 12 },

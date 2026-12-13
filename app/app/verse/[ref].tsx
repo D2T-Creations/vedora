@@ -63,7 +63,7 @@ export default function VerseDetailScreen() {
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topBar}>
-          <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
           <View style={styles.actions}>
             <Pressable accessibilityRole="button" accessibilityLabel="Create a verse card" onPress={() => router.push(`/verse-card/${verse.ref}`)} style={styles.actionButton}>
               <Text style={styles.bookmarkText}>▧ CARD</Text>
@@ -83,8 +83,8 @@ export default function VerseDetailScreen() {
         <Text style={styles.sanskrit}>{verse.sanskrit}</Text>
         <Text style={styles.transliteration}>{verse.iast}</Text>
         <View style={styles.languageSwitch}>
-          <Pressable onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>ENGLISH</Text></Pressable>
-          <Pressable onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हिन्दी</Text></Pressable>
+          <Pressable accessibilityRole="radio" accessibilityLabel="English translation" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>ENGLISH</Text></Pressable>
+          <Pressable accessibilityRole="radio" accessibilityLabel="Hindi translation" accessibilityState={{ selected: language === 'hindi' }} onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हिन्दी</Text></Pressable>
         </View>
         <Text style={styles.meaningLabel}>MEANING</Text>
         <Text style={styles.meaning}>{language === 'english' ? verse.english : verse.hindi}</Text>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   sanskrit: { color: '#F5E8D0', fontSize: 27, lineHeight: 48, textAlign: 'center' },
   transliteration: { color: '#8994A8', fontSize: 13, lineHeight: 23, textAlign: 'center', fontStyle: 'italic', marginTop: 20 },
   languageSwitch: { flexDirection: 'row', alignSelf: 'center', backgroundColor: colors.surface, borderRadius: 20, padding: 4, marginTop: 34, marginBottom: 25 },
-  languageOption: { borderRadius: 17, paddingVertical: 10, paddingHorizontal: 20 },
+  languageOption: { minHeight: 44, borderRadius: 17, paddingVertical: 10, paddingHorizontal: 20, justifyContent: 'center' },
   languageActive: { backgroundColor: '#29344A' },
   languageText: { color: '#8390A5', fontSize: 9, letterSpacing: 1.1 },
   languageTextActive: { color: colors.textPrimary },

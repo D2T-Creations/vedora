@@ -151,10 +151,10 @@ export default function FeedScreen() {
 
           <View style={styles.cardBottom}>
             <View style={styles.languageSwitch}>
-              <Pressable onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}>
+              <Pressable accessibilityRole="radio" accessibilityLabel="English translation" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}>
                 <Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text>
               </Pressable>
-              <Pressable onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}>
+              <Pressable accessibilityRole="radio" accessibilityLabel="Hindi translation" accessibilityState={{ selected: language === 'hindi' }} onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}>
                 <Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text>
               </Pressable>
             </View>
@@ -192,14 +192,14 @@ export default function FeedScreen() {
 
       <View style={styles.progressCard}>
         <View style={styles.streakBlock}>
-          <Text style={styles.streakNumber}>🔥 {readingStats.currentStreak}</Text>
+          <Text accessibilityLabel={`${readingStats.currentStreak} day current reading streak`} style={styles.streakNumber}>🔥 {readingStats.currentStreak}</Text>
           <Text style={styles.progressLabel}>DAY STREAK</Text>
           <Text style={styles.progressMeta}>Best: {readingStats.bestStreak}</Text>
         </View>
         <View style={styles.progressDivider} />
         <View style={styles.goalBlock}>
           <View style={styles.goalTop}>
-            <Text style={styles.goalCount}>{readingStats.todayCount}/{dailyGoal}</Text>
+            <Text accessibilityLiveRegion="polite" accessibilityLabel={`${readingStats.todayCount} of ${dailyGoal} verses read today`} style={styles.goalCount}>{readingStats.todayCount}/{dailyGoal}</Text>
             <Text style={styles.progressLabel}>TODAY</Text>
           </View>
           <View style={styles.goalControls}>
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   goalCount: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   goalControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 },
   goalHint: { color: '#718099', fontSize: 8, letterSpacing: 1 },
-  goalAdjust: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#29344A', alignItems: 'center', justifyContent: 'center' },
+  goalAdjust: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#29344A', alignItems: 'center', justifyContent: 'center' },
   goalAdjustText: { color: colors.antiqueGold, fontSize: 15, lineHeight: 18 },
   goalTrack: { height: 3, borderRadius: 2, backgroundColor: '#29344A', marginTop: 7, overflow: 'hidden' },
   goalFill: { height: 3, borderRadius: 2, backgroundColor: colors.saffron },
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   meaning: { color: '#E1E6EF', fontSize: 15, lineHeight: 24, textAlign: 'center' },
   cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   languageSwitch: { flexDirection: 'row', backgroundColor: '#0B1220', borderRadius: 18, padding: 3 },
-  languageOption: { minWidth: 38, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  languageOption: { minWidth: 44, minHeight: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   languageActive: { backgroundColor: '#29344A' },
   languageText: { color: '#8390A5', fontSize: 11, fontWeight: '600' },
   languageTextActive: { color: colors.textPrimary },

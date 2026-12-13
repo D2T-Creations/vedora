@@ -47,7 +47,7 @@ export default function DailyVerseScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
         <View style={styles.hero}>
           <Text style={styles.kicker}>A LITTLE WISDOM FOR TODAY</Text>
           <Text style={styles.title}>Your daily verse.</Text>
@@ -62,8 +62,8 @@ export default function DailyVerseScreen() {
         <View style={styles.translationHeader}>
           <Text style={styles.kicker}>REFLECT ON THIS</Text>
           <View style={styles.languageSwitch}>
-            <Pressable onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text></Pressable>
-            <Pressable onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text></Pressable>
+            <Pressable accessibilityRole="radio" accessibilityLabel="English translation" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text></Pressable>
+            <Pressable accessibilityRole="radio" accessibilityLabel="Hindi translation" accessibilityState={{ selected: language === 'hindi' }} onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text></Pressable>
           </View>
         </View>
         <Text style={styles.meaning}>{language === 'english' ? verse.english : verse.hindi}</Text>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   transliteration: { color: '#8994A8', fontSize: 12, lineHeight: 21, textAlign: 'center', fontStyle: 'italic', marginTop: 16 },
   translationHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 30, marginBottom: 15 },
   languageSwitch: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 16, padding: 3 },
-  languageOption: { minWidth: 34, height: 27, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  languageOption: { minWidth: 44, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   languageActive: { backgroundColor: '#29344A' },
   languageText: { color: '#8390A5', fontSize: 10, fontWeight: '600' },
   languageTextActive: { color: colors.textPrimary },

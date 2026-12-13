@@ -43,7 +43,7 @@ export default function SearchScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Go back to Explore" onPress={() => router.back()} style={styles.backButton}>
               <Text style={styles.back}>‹ EXPLORE</Text>
             </Pressable>
             <Text style={styles.kicker}>FIND A MOMENT OF WISDOM</Text>
@@ -67,14 +67,14 @@ export default function SearchScreen() {
             <View style={styles.resultBar}>
               <Text style={styles.resultCount}>{query.trim() ? `${results.length}${hasMore ? '+' : ''} MATCHES` : 'POPULAR LANGUAGES'}</Text>
               <View style={styles.languageSwitch}>
-                <Pressable onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text></Pressable>
-                <Pressable onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text></Pressable>
+                <Pressable accessibilityRole="radio" accessibilityLabel="English results" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text></Pressable>
+                <Pressable accessibilityRole="radio" accessibilityLabel="Hindi results" accessibilityState={{ selected: language === 'hindi' }} onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text></Pressable>
               </View>
             </View>
             {!query.trim() && (
               <View style={styles.suggestions}>
                 {['dharma', 'karma', 'yoga', 'peace', '2.47'].map((term) => (
-                  <Pressable key={term} onPress={() => setQuery(term)} style={styles.suggestion}><Text style={styles.suggestionText}>{term}</Text></Pressable>
+                <Pressable key={term} accessibilityRole="button" accessibilityLabel={`Search for ${term}`} onPress={() => setQuery(term)} style={styles.suggestion}><Text style={styles.suggestionText}>{term}</Text></Pressable>
                 ))}
               </View>
             )}
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   resultBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20 },
   resultCount: { color: '#8C9AB0', fontSize: 9, letterSpacing: 1.5, fontWeight: '700' },
   languageSwitch: { flexDirection: 'row', borderRadius: 9, padding: 3, backgroundColor: '#1B2638' },
-  languageOption: { minWidth: 34, paddingVertical: 6, alignItems: 'center', borderRadius: 7 },
+  languageOption: { minWidth: 44, minHeight: 44, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 7 },
   languageActive: { backgroundColor: '#3B3027' },
   languageText: { color: '#8995A8', fontSize: 10, fontWeight: '700' },
   languageTextActive: { color: colors.antiqueGold },
