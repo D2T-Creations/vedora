@@ -40,6 +40,7 @@
 - [x] Add Node.js test-runner checks for corpus totals, references, translations, chapter counts and ordering.
 - [x] Add repository contract checks for SQLite bookmarks and reading progress.
 - [x] Review scripture source terms, document redistribution release gates and make verse-source attribution link clickable.
+- [x] Add native verse sharing with Sanskrit, transliteration, selected translation and source attribution.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -51,4 +52,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Expand repository and UI tests, then review the scripture source/licensing before release.
+Add deeper UI/integration tests, then create Supabase migrations and content import pipeline.

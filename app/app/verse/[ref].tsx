@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -35,14 +35,42 @@ export default function VerseDetailScreen() {
     setSaved(nextSaved);
   };
 
+  const handleShare = async () => {
+    const meaning = language === 'english' ? verse.english : verse.hindi;
+    const message = [
+      `Bhagavad Gita ${verse.ref}`,
+      '',
+      verse.sanskrit,
+      verse.iast,
+      '',
+      meaning,
+      '',
+      `— ${source.publisher}`,
+      source.sourceUrl,
+      '',
+      'Shared from Vedora',
+    ].join('\n');
+
+    try {
+      await Share.share({ message, title: `Bhagavad Gita ${verse.ref}` });
+    } catch (error) {
+      console.error('Could not share verse:', error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topBar}>
           <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
-          <Pressable onPress={() => void handleBookmark()} style={styles.bookmarkButton}>
-            <Text style={styles.bookmarkText}>{saved ? '◆ SAVED' : '◇ SAVE VERSE'}</Text>
-          </Pressable>
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Share this verse" onPress={() => void handleShare()} style={styles.actionButton}>
+              <Text style={styles.bookmarkText}>↗ SHARE</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove saved verse' : 'Save verse'} onPress={() => void handleBookmark()} style={styles.actionButton}>
+              <Text style={styles.bookmarkText}>{saved ? '◆ SAVED' : '◇ SAVE'}</Text>
+            </Pressable>
+          </View>
         </View>
         <Text style={styles.kicker}>BHAGAVAD GITA · CHAPTER {verse.chapter}</Text>
         <Text style={styles.title}>Verse {verse.ref}</Text>
@@ -84,7 +112,8 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 44 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 34 },
   back: { color: colors.antiqueGold, fontSize: 10, letterSpacing: 1.5 },
-  bookmarkButton: { borderWidth: 1, borderColor: '#665338', borderRadius: 18, paddingVertical: 9, paddingHorizontal: 12 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  actionButton: { borderWidth: 1, borderColor: '#665338', borderRadius: 18, paddingVertical: 9, paddingHorizontal: 12 },
   bookmarkText: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 1.1 },
   kicker: { color: colors.saffron, fontSize: 9, letterSpacing: 1.8, textAlign: 'center' },
   title: { color: colors.textPrimary, fontSize: 30, fontWeight: '700', textAlign: 'center', marginTop: 8 },
