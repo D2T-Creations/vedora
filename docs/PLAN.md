@@ -30,7 +30,7 @@
 - [x] Add chapter recitation playlist, chapter navigation, playback controls and safe app-background pause (recordings remain gated on licensing).
 - [x] Share card generation and native share sheet.
 - [x] Reading progress and gentle goals.
-- [ ] Complete accessibility, localization and low-end Android optimization (core labels/touch targets added; search defers matching, and feed chapter lookup/layout callbacks are memoized).
+- [ ] Complete accessibility, localization and low-end Android optimization (core labels/touch targets added; search defers matching, feed chapter lookup/layout callbacks are memoized, and verse text can scroll within its card when enlarged).
 
 ## Phase 4 — Release readiness
 - [ ] Privacy policy, terms, content attribution and correction process.

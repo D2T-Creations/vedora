@@ -26,6 +26,15 @@ test('translation selectors expose labelled selected states and usable touch tar
   assert.match(screens[3], /languageOption: \{[^}]*minHeight: 44/);
 });
 
+test('verse content can scroll independently when large text exceeds the card space', () => {
+  const feed = read('../app/(tabs)/index.tsx');
+  assert.match(feed, /<ScrollView[\s\S]*?style=\{styles\.verseContent\}/);
+  assert.match(feed, /contentContainerStyle=\{styles\.verseContentInner\}/);
+  assert.match(feed, /nestedScrollEnabled/);
+  assert.match(feed, /verseContentInner: \{ flexGrow: 1, justifyContent: 'center'/);
+  assert.doesNotMatch(feed, /allowFontScaling=\{false\}/);
+});
+
 test('reading feed uses constant-time chapter lookup and stable item layout calculations', () => {
   const feed = read('../app/(tabs)/index.tsx');
   assert.match(feed, /new Map\(chapters\.map\(\(chapter\) => \[chapter\.n, chapter\]\)\)/);

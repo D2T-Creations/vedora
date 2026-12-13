@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import {
   FlatList,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -142,7 +143,13 @@ export default function FeedScreen() {
             <Text style={styles.counter}>{String(index + 1).padStart(3, '0')} / 700</Text>
           </View>
 
-          <View style={styles.verseContent}>
+          <ScrollView
+            style={styles.verseContent}
+            contentContainerStyle={styles.verseContentInner}
+            nestedScrollEnabled
+            bounces={false}
+            showsVerticalScrollIndicator
+          >
             <Text style={styles.chapterLabel}>CHAPTER {item.chapter} · {chapter?.english ?? 'The Gita'}</Text>
             <Pressable onPress={() => router.push(`/verse/${item.ref}`)} accessibilityRole="link">
               <Text style={styles.reference}>VERSE {item.ref} · VIEW DETAILS</Text>
@@ -154,7 +161,7 @@ export default function FeedScreen() {
               <Text style={styles.meaningLabel}>MEANING</Text>
               <Text style={styles.meaning}>{language === 'english' ? item.english : item.hindi}</Text>
             </View>
-          </View>
+          </ScrollView>
 
           <View style={styles.cardBottom}>
             <View style={styles.languageSwitch}>
@@ -295,7 +302,8 @@ const styles = StyleSheet.create({
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.saffron },
   eyebrow: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 2 },
   counter: { color: '#718099', fontSize: 10, letterSpacing: 1.2 },
-  verseContent: { flex: 1, justifyContent: 'center', paddingVertical: 20 },
+  verseContent: { flex: 1 },
+  verseContentInner: { flexGrow: 1, justifyContent: 'center', paddingVertical: 20 },
   chapterLabel: { color: colors.textSecondary, fontSize: 10, letterSpacing: 1.5, textAlign: 'center', textTransform: 'uppercase' },
   reference: { color: colors.saffron, fontSize: 12, fontWeight: '600', letterSpacing: 1.4, textAlign: 'center', marginTop: 7 },
   ornament: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginVertical: 24 },
