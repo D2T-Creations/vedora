@@ -1,7 +1,7 @@
 # Project status
 
 **Last updated:** 2026-12-14  
-**Overall:** Foundation scaffold created; canonical 700-verse corpus integrated; app screens still pending.
+**Overall:** Vedora mobile foundation and first reading experience implemented; canonical 700-verse corpus integrated.
 
 ## Current workspace
 - Root: `reels/`
@@ -30,7 +30,11 @@
 - [x] Validated corpus: 700 unique references across 18 chapters; required text fields populated.
 - [x] TypeScript check passes (`npm run typecheck`).
 - [x] Expo Doctor passes (20/20 checks).
-- [ ] Replace starter template screens with Gita Reels UI using the real bundled corpus.
+- [x] Replace starter template screens with Vedora reading feed and chapter browser using the bundled corpus.
+- [x] Add swipe-paged verse feed with Sanskrit, IAST, English/Hindi meaning switch and in-session save interaction.
+- [x] Apply Vedora dark devotional theme and app branding.
+- [ ] Persist saved verses and reading position across app restarts.
+- [ ] Add chapter-to-verse navigation and full verse detail screen.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -42,4 +46,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Verify the app typecheck, then implement the first feed screen using `getAllVerses()` and the bundled corpus.
+Implement persistent bookmarks and chapter/verse navigation, then add the full verse detail experience with explicit source attribution.

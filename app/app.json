@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Gita Reels",
-    "slug": "gita-reels",
+    "name": "Vedora",
+    "slug": "vedora",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "gitareels",
+    "scheme": "vedora",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true

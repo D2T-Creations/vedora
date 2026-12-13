@@ -1,31 +1,189 @@
-import { StyleSheet } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ListRenderItem,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+import { getAllVerses, getGitaChapters } from '@/src/repositories/gita.repository';
+import { colors } from '@/src/theme/colors';
+import type { Verse } from '@/src/types/verse';
 
-export default function TabOneScreen() {
+export default function FeedScreen() {
+  const verses = useMemo(() => getAllVerses(), []);
+  const chapters = useMemo(() => getGitaChapters(), []);
+  const [saved, setSaved] = useState<Set<string>>(() => new Set());
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [feedHeight, setFeedHeight] = useState(0);
+  const [language, setLanguage] = useState<'english' | 'hindi'>('english');
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+
+  const toggleSaved = useCallback((ref: string) => {
+    setSaved((current) => {
+      const next = new Set(current);
+      if (next.has(ref)) next.delete(ref);
+      else next.add(ref);
+      return next;
+    });
+  }, []);
+
+  const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!feedHeight) return;
+    setActiveIndex(Math.min(verses.length - 1, Math.round(event.nativeEvent.contentOffset.y / feedHeight)));
+  }, [feedHeight, verses.length]);
+
+  const renderVerse: ListRenderItem<Verse> = useCallback(({ item, index }) => {
+    const chapter = chapters.find((entry) => entry.n === item.chapter);
+    const isSaved = saved.has(item.ref);
+
+    return (
+      <View style={[styles.page, { height: feedHeight || height }]}>
+        <View style={styles.verseCard}>
+          <View style={styles.cardTopRow}>
+            <View style={styles.eyebrowWrap}>
+              <View style={styles.liveDot} />
+              <Text style={styles.eyebrow}>BHAGAVAD GITA</Text>
+            </View>
+            <Text style={styles.counter}>{String(index + 1).padStart(3, '0')} / 700</Text>
+          </View>
+
+          <View style={styles.verseContent}>
+            <Text style={styles.chapterLabel}>CHAPTER {item.chapter} · {chapter?.english ?? 'The Gita'}</Text>
+            <Text style={styles.reference}>VERSE {item.ref}</Text>
+            <View style={styles.ornament}><View style={styles.ornamentLine} /><Text style={styles.ornamentMark}>✦</Text><View style={styles.ornamentLine} /></View>
+            <Text style={styles.sanskrit}>{item.sanskrit}</Text>
+            <Text style={styles.transliteration}>{item.iast}</Text>
+            <View style={styles.meaningBlock}>
+              <Text style={styles.meaningLabel}>MEANING</Text>
+              <Text style={styles.meaning}>{language === 'english' ? item.english : item.hindi}</Text>
+            </View>
+          </View>
+
+          <View style={styles.cardBottom}>
+            <View style={styles.languageSwitch}>
+              <Pressable onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}>
+                <Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text>
+              </Pressable>
+              <Pressable onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}>
+                <Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text>
+              </Pressable>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isSaved ? `Remove verse ${item.ref} from saved verses` : `Save verse ${item.ref}`}
+              onPress={() => toggleSaved(item.ref)}
+              style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+            >
+              <Text style={[styles.saveIcon, isSaved && styles.savedIcon]}>{isSaved ? '◆' : '◇'}</Text>
+              <Text style={styles.saveText}>{isSaved ? 'SAVED' : 'SAVE VERSE'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    );
+  }, [chapters, feedHeight, height, language, saved, toggleSaved]);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
-    </View>
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <StatusBar barStyle="light-content" />
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.brand}>vedora<Text style={styles.brandDot}>.</Text></Text>
+          <Text style={styles.tagline}>ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Reading settings" style={styles.profileButton}>
+          <Text style={styles.profileInitial}>ॐ</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.sectionHeading}>
+        <View>
+          <Text style={styles.sectionKicker}>A MOMENT OF STILLNESS</Text>
+          <Text style={styles.sectionTitle}>Wisdom, one verse at a time.</Text>
+        </View>
+        <Text style={styles.savedCount}>{saved.size} SAVED</Text>
+      </View>
+
+      <View style={styles.feed} onLayout={(event) => setFeedHeight(event.nativeEvent.layout.height)}>
+        {feedHeight > 0 && (
+          <FlatList
+            data={verses}
+            renderItem={renderVerse}
+            keyExtractor={(item) => item.ref}
+            pagingEnabled
+            decelerationRate="fast"
+            showsVerticalScrollIndicator={false}
+            onMomentumScrollEnd={handleScrollEnd}
+            initialNumToRender={2}
+            maxToRenderPerBatch={3}
+            windowSize={4}
+            removeClippedSubviews
+            getItemLayout={(_, index) => ({ length: feedHeight, offset: feedHeight * index, index })}
+          />
+        )}
+      </View>
+      <View style={[styles.footerHint, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+        <Text style={styles.footerArrow}>↑</Text>
+        <Text style={styles.footerText}>SWIPE UP TO CONTINUE YOUR READING</Text>
+        <Text style={styles.footerPosition}>{String(activeIndex + 1).padStart(3, '0')}</Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  header: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { color: colors.textPrimary, fontSize: 29, fontWeight: '700', letterSpacing: -1.3 },
+  brandDot: { color: colors.saffron },
+  tagline: { color: colors.textSecondary, fontSize: 8, letterSpacing: 2, marginTop: 2 },
+  profileButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#665338', alignItems: 'center', justifyContent: 'center', backgroundColor: '#171B25' },
+  profileInitial: { color: colors.antiqueGold, fontSize: 20 },
+  sectionHeading: { paddingHorizontal: 24, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  sectionKicker: { color: colors.saffron, fontSize: 9, letterSpacing: 2, marginBottom: 6 },
+  sectionTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: '600', letterSpacing: -0.4 },
+  savedCount: { color: colors.textSecondary, fontSize: 9, letterSpacing: 1.2, paddingBottom: 3 },
+  feed: { flex: 1 },
+  page: { paddingHorizontal: 16, paddingBottom: 8 },
+  verseCard: { flex: 1, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#263149', paddingHorizontal: 22, paddingTop: 22, paddingBottom: 18, justifyContent: 'space-between', overflow: 'hidden' },
+  cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  eyebrowWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.saffron },
+  eyebrow: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 2 },
+  counter: { color: '#718099', fontSize: 10, letterSpacing: 1.2 },
+  verseContent: { flex: 1, justifyContent: 'center', paddingVertical: 20 },
+  chapterLabel: { color: colors.textSecondary, fontSize: 10, letterSpacing: 1.5, textAlign: 'center', textTransform: 'uppercase' },
+  reference: { color: colors.saffron, fontSize: 12, fontWeight: '600', letterSpacing: 1.4, textAlign: 'center', marginTop: 7 },
+  ornament: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginVertical: 24 },
+  ornamentLine: { width: 34, height: 1, backgroundColor: '#665338' },
+  ornamentMark: { color: colors.antiqueGold, fontSize: 12 },
+  sanskrit: { color: '#F5E8D0', fontSize: 25, lineHeight: 43, textAlign: 'center', fontWeight: '500' },
+  transliteration: { color: '#8994A8', fontSize: 12, lineHeight: 20, textAlign: 'center', marginTop: 18, fontStyle: 'italic' },
+  meaningBlock: { marginTop: 28, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#29344A' },
+  meaningLabel: { color: colors.saffron, fontSize: 9, letterSpacing: 2, textAlign: 'center', marginBottom: 10 },
+  meaning: { color: '#E1E6EF', fontSize: 15, lineHeight: 24, textAlign: 'center' },
+  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  languageSwitch: { flexDirection: 'row', backgroundColor: '#0B1220', borderRadius: 18, padding: 3 },
+  languageOption: { minWidth: 38, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  languageActive: { backgroundColor: '#29344A' },
+  languageText: { color: '#8390A5', fontSize: 11, fontWeight: '600' },
+  languageTextActive: { color: colors.textPrimary },
+  saveButton: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: '#665338' },
+  saveIcon: { color: colors.antiqueGold, fontSize: 16 },
+  savedIcon: { color: colors.saffron },
+  saveText: { color: '#E7D4B5', fontSize: 9, letterSpacing: 1.2, fontWeight: '600' },
+  pressed: { opacity: 0.65 },
+  footerHint: { paddingTop: 12, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  footerArrow: { color: colors.saffron, fontSize: 15 },
+  footerText: { color: '#718099', fontSize: 8, letterSpacing: 1.3 },
+  footerPosition: { color: '#718099', fontSize: 9, position: 'absolute', right: 24 },
 });
