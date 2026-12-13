@@ -48,7 +48,7 @@
 - [ ] Analytics and crash monitoring with consent/privacy review.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles.
 - [ ] Verify internal/production EAS builds with the project owner account and credentials.
-- [ ] Test on representative physical Android devices and poor networks.
+- [ ] Run the physical-device release QA checklist in `docs/ANDROID_QA_CHECKLIST.md` on representative Android devices and poor networks.
 - [ ] Play Store listing, screenshots and closed testing.
 
 ## Phase 5 — Post-MVP
