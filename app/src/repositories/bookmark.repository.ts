@@ -43,6 +43,21 @@ async function getDatabase() {
   return databasePromise;
 }
 
+export interface ReadingHistoryEntry {
+  activityDate: string;
+  verseRef: string;
+}
+
+/** Return locally recorded verse reads, newest day and verse first. */
+export async function getReadingHistory(limit = 100): Promise<ReadingHistoryEntry[]> {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ activity_date: string; verse_ref: string }>(
+    'SELECT activity_date, verse_ref FROM reading_activity ORDER BY activity_date DESC, verse_ref ASC LIMIT ?',
+    Math.max(1, Math.min(500, Math.floor(limit))),
+  );
+  return rows.map((row) => ({ activityDate: row.activity_date, verseRef: row.verse_ref }));
+}
+
 export interface ReadingStats {
   todayCount: number;
   currentStreak: number;
