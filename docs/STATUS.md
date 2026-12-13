@@ -57,6 +57,7 @@
 - [x] Add an in-app About & Sources screen with live corpus metadata, source link, cautious translation-rights note, and GitHub correction-report link.
 - [x] Add a local reading history screen with date grouping, verse previews, retry/empty states, and direct navigation to recorded verses.
 - [x] Add chapter-browser progress bars and accessible read counts based on unique verses recorded in local reading activity.
+- [x] Add a local reading insights screen showing unique verses explored, completed chapters, reading days and current/best streaks; data stays on-device.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.

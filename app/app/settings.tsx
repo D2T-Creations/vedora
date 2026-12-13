@@ -113,6 +113,9 @@ export default function SettingsScreen() {
         <Pressable accessibilityRole="link" onPress={() => router.push('/history')} style={styles.aboutLink}>
           <Text style={styles.aboutLinkText}>YOUR READING HISTORY →</Text>
         </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/insights')} style={styles.aboutLink}>
+          <Text style={styles.aboutLinkText}>YOUR READING INSIGHTS →</Text>
+        </Pressable>
         <Text style={styles.footer}>VEDORA · ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
       </View>
     </SafeAreaView>
