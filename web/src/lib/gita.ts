@@ -45,6 +45,45 @@ export function getPreviousVerse(reference: string): Verse | undefined {
   return corpus.verses[index - 1];
 }
 
+/** Index of a verse ref in canonical order, or -1. */
+export function getVerseIndex(reference: string): number {
+  return corpus.verses.findIndex((verse) => verse.ref === reference);
+}
+
+export interface FeedWindowItem {
+  verse: Verse;
+  index: number;
+  chapterEnglish: string;
+}
+
+/**
+ * Bounded window around an index for the reels feed.
+ * Default: 2 before + active + 3 after (6 cards max in DOM).
+ */
+export function getFeedWindow(
+  centerIndex: number,
+  before = 2,
+  after = 3,
+): FeedWindowItem[] {
+  const start = Math.max(0, centerIndex - before);
+  const end = Math.min(corpus.verses.length - 1, centerIndex + after);
+  const items: FeedWindowItem[] = [];
+  for (let i = start; i <= end; i += 1) {
+    const verse = corpus.verses[i];
+    items.push({
+      verse,
+      index: i,
+      chapterEnglish:
+        corpus.chapters.find((c) => c.n === verse.chapter)?.english ?? "The Gita",
+    });
+  }
+  return items;
+}
+
+export function getFeedTotal(): number {
+  return corpus.verses.length;
+}
+
 export function getAllTerms(): GitaTerm[] {
   return corpus.terms;
 }

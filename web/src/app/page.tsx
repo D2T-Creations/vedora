@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
 
-import FeedObserver from "@/components/feed-observer";
-import FeedResume from "@/components/feed-resume";
 import FeedStatsBar from "@/components/feed-stats";
-import VerseCardRow from "@/components/verse-card-row";
-import { getAllVerses } from "@/lib/gita";
+import ReelsFeed from "@/components/reels-feed";
+import { getFeedTotal, getFeedWindow } from "@/lib/gita";
 
 export const metadata: Metadata = {
   title: "Vedora — Bhagavad Gita, one verse at a time",
   description:
-    "A calm vertical feed of all 700 Bhagavad Gita verses in Sanskrit with English and Hindi meanings. Resume where you left off — no account needed.",
+    "A calm reels-style feed of all 700 Bhagavad Gita verses in Sanskrit with English and Hindi meanings. Scroll, use arrow keys, resume where you left off — no account needed.",
 };
 
 export default function HomePage() {
-  const verses = getAllVerses();
+  const total = getFeedTotal();
+  // Server renders ONLY the first window (6 cards). The client pager
+  // fetches bounded windows from /api/feed as you move — like reels,
+  // never all 700 up front. Resume: client jumps to last-read on mount.
+  const initialItems = getFeedWindow(0).map((item) => ({
+    verse: item.verse,
+    index: item.index,
+    chapterEnglish: item.chapterEnglish,
+  }));
 
   return (
     <main className="flex flex-1 flex-col">
@@ -34,38 +40,7 @@ export default function HomePage() {
         <FeedStatsBar />
       </div>
 
-      <FeedObserver />
-      <FeedResume />
-
-      <div className="snap-feed h-[calc(100dvh-4rem)] min-h-[520px]">
-        {verses.map((verse, index) => (
-          <div key={verse.ref} className="h-full">
-            <VerseCardRow verse={verse} index={index} />
-          </div>
-        ))}
-        <div className="flex h-full snap-start snap-always flex-col items-center justify-center px-6 text-center">
-          <p aria-hidden="true" className="text-3xl text-gold">
-            ✦
-          </p>
-          <p className="mt-4 text-lg font-semibold text-text">
-            You have reached the last verse.
-          </p>
-          <p className="mt-1 max-w-sm text-sm leading-6 text-muted">
-            Bhagavad Gita 18.78 — the end of the conversation. Begin again
-            anywhere with the chapter index.
-          </p>
-          <a
-            href="#top"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-gold-dim px-6 text-[11px] font-semibold tracking-[0.14em] text-gold transition-colors hover:border-gold hover:bg-gold/10"
-          >
-            ↑ BACK TO 1.1
-          </a>
-        </div>
-      </div>
-
-      <p className="px-5 py-4 text-center text-[10px] font-medium tracking-[0.18em] text-faint">
-        SCROLL FOR THE NEXT VERSE ↓
-      </p>
+      <ReelsFeed initialItems={initialItems} initialIndex={0} total={total} />
     </main>
   );
 }
