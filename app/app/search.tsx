@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,12 +11,14 @@ const RESULT_LIMIT = 80;
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [language, setLanguage] = useState<'english' | 'hindi'>('english');
-  const results = useMemo(() => searchVerses(query, RESULT_LIMIT + 1), [query]);
+  const results = useMemo(() => searchVerses(deferredQuery, RESULT_LIMIT + 1), [deferredQuery]);
+  const isSearching = query !== deferredQuery;
   const hasMore = results.length > RESULT_LIMIT;
   const visibleResults = hasMore ? results.slice(0, RESULT_LIMIT) : results;
 
-  const renderResult = ({ item }: { item: Verse }) => (
+  const renderResult = useCallback(({ item }: { item: Verse }) => (
     <Pressable
       accessibilityRole="link"
       onPress={() => router.push(`/verse/${item.ref}`)}
@@ -30,7 +32,7 @@ export default function SearchScreen() {
       <Text style={styles.meaning} numberOfLines={3}>{language === 'english' ? item.english : item.hindi}</Text>
       <Text style={styles.openLabel}>READ VERSE  →</Text>
     </Pressable>
-  );
+  ), [language]);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -38,6 +40,10 @@ export default function SearchScreen() {
         data={visibleResults}
         keyExtractor={(item) => item.ref}
         renderItem={renderResult}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={50}
+        windowSize={5}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.list}
@@ -65,7 +71,7 @@ export default function SearchScreen() {
               {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')}><Text style={styles.clear}>×</Text></Pressable>}
             </View>
             <View style={styles.resultBar}>
-              <Text style={styles.resultCount}>{query.trim() ? `${results.length}${hasMore ? '+' : ''} MATCHES` : 'POPULAR LANGUAGES'}</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.resultCount}>{isSearching ? 'SEARCHING…' : query.trim() ? `${results.length}${hasMore ? '+' : ''} MATCHES` : 'POPULAR LANGUAGES'}</Text>
               <View style={styles.languageSwitch}>
                 <Pressable accessibilityRole="radio" accessibilityLabel="English results" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}><Text style={[styles.languageText, language === 'english' && styles.languageTextActive]}>EN</Text></Pressable>
                 <Pressable accessibilityRole="radio" accessibilityLabel="Hindi results" accessibilityState={{ selected: language === 'hindi' }} onPress={() => setLanguage('hindi')} style={[styles.languageOption, language === 'hindi' && styles.languageActive]}><Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text></Pressable>
@@ -78,7 +84,7 @@ export default function SearchScreen() {
                 ))}
               </View>
             )}
-            {query.trim() && results.length === 0 && (
+            {!isSearching && deferredQuery.trim() && results.length === 0 && (
               <View style={styles.emptyState}>
                 <Text style={styles.emptyMark}>⌕</Text>
                 <Text style={styles.emptyTitle}>No verses found</Text>

@@ -48,6 +48,7 @@
 - [x] Add chapter-level audio player, 18-chapter playlist/navigation, seek controls, playback progress and app-background pause handling; recording URLs remain unset until licensed media is approved.
 - [x] Add shareable verse-card screen with English/Hindi switch, PNG export and native share sheet.
 - [x] Improve core-screen accessibility labels, translation selector states, live progress announcements and primary touch target sizes; full screen-reader/device audit remains open.
+- [x] Defer full-corpus search matching while typing and tune virtualized search-list batches to reduce UI-thread pressure; device profiling remains open.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
@@ -60,4 +61,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Continue accessibility and low-end Android optimization with physical-device screen-reader checks, text scaling review and performance profiling. Keep the bundled corpus and SQLite as the offline-first foundation; defer Supabase until accounts and cross-device sync are in scope.
+Continue low-end Android optimization with physical-device profiling, text-scaling review and feed performance checks. Keep the bundled corpus and SQLite as the offline-first foundation; defer Supabase until accounts and cross-device sync are in scope.

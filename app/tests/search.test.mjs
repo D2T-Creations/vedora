@@ -25,7 +25,7 @@ test('search normalizes diacritics and includes related term definitions', () =>
 
 test('search screen provides bounded results, language switching and verse navigation', () => {
   assert.match(screen, /const RESULT_LIMIT = 80/);
-  assert.match(screen, /searchVerses\(query, RESULT_LIMIT \+ 1\)/);
+  assert.match(screen, /searchVerses\(deferredQuery, RESULT_LIMIT \+ 1\)/);
   assert.match(screen, /router\.push\(`\/verse\/\$\{item\.ref\}`\)/);
   assert.match(screen, /setLanguage\('hindi'\)/);
   assert.match(screen, /accessibilityLabel="Search Bhagavad Gita verses"/);

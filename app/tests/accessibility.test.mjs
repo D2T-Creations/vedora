@@ -26,6 +26,18 @@ test('translation selectors expose labelled selected states and usable touch tar
   assert.match(screens[3], /languageOption: \{[^}]*minHeight: 44/);
 });
 
+test('search defers expensive corpus matching and batches virtualized result rendering', () => {
+  const search = read('../app/search.tsx');
+  assert.match(search, /useDeferredValue\(query\)/);
+  assert.match(search, /searchVerses\(deferredQuery, RESULT_LIMIT \+ 1\)/);
+  assert.match(search, /const renderResult = useCallback\(/);
+  assert.match(search, /initialNumToRender=\{8\}/);
+  assert.match(search, /maxToRenderPerBatch=\{8\}/);
+  assert.match(search, /updateCellsBatchingPeriod=\{50\}/);
+  assert.match(search, /windowSize=\{5\}/);
+  assert.match(search, /query !== deferredQuery/);
+});
+
 test('dynamic reading progress and reminder controls provide screen-reader feedback', () => {
   const home = read('../app/(tabs)/index.tsx');
   const settings = read('../app/settings.tsx');
