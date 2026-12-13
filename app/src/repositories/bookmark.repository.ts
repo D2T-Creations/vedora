@@ -43,6 +43,17 @@ async function getDatabase() {
   return databasePromise;
 }
 
+/** Return the verse references read in one chapter, for chapter-level resume actions. */
+export async function getReadVerseRefsForChapter(chapter: number): Promise<string[]> {
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > 18) return [];
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ verse_ref: string }>(
+    'SELECT DISTINCT verse_ref FROM reading_activity WHERE verse_ref LIKE ? ORDER BY CAST(SUBSTR(verse_ref, INSTR(verse_ref, \'.\') + 1) AS INTEGER) ASC',
+    `${chapter}.%`,
+  );
+  return rows.map((row) => row.verse_ref);
+}
+
 export interface ChapterReadingProgress {
   chapter: number;
   versesRead: number;
