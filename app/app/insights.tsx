@@ -77,12 +77,12 @@ export default function ReadingInsightsScreen() {
             <View style={styles.calendarHeader}><Text style={styles.calendarTitle}>YOUR READING RHYTHM</Text><Text style={styles.calendarRange}>LAST 28 DAYS</Text></View>
             <View style={styles.calendarGrid}>
               {calendar.map((day) => (
-                <View key={day.date} accessibilityLabel={`${day.date}: ${day.active ? 'reading activity' : 'no reading activity'}${day.isToday ? ', today' : ''}`} style={[styles.calendarDay, day.active && styles.calendarActive, day.isToday && styles.calendarToday]}>
+                <Pressable key={day.date} accessibilityRole="button" accessibilityLabel={`View reading history for ${day.date}${day.active ? ', reading activity' : ', no reading activity'}${day.isToday ? ', today' : ''}`} onPress={() => router.push(`/history?date=${day.date}`)} style={[styles.calendarDay, day.active && styles.calendarActive, day.isToday && styles.calendarToday]}>
                   <Text style={[styles.calendarDayText, day.active && styles.calendarActiveText]}>{day.dayNumber}</Text>
-                </View>
+                </Pressable>
               ))}
             </View>
-            <View style={styles.calendarLegend}><View style={styles.legendDot} /><Text style={styles.legendText}>A day you read at least one verse</Text></View>
+            <View style={styles.calendarLegend}><View style={styles.legendDot} /><Text style={styles.legendText}>Tap any day to view its reading history</Text></View>
           </View>
 
           <View style={styles.note}><Text style={styles.noteTitle}>A NOTE ON YOUR NUMBERS</Text><Text style={styles.noteText}>Progress counts unique verses opened and recorded on this device. Re-reading a verse on another day builds your reading streak, not your verse total.</Text></View>

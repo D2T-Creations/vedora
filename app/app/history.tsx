@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import { getReadingHistory, type ReadingHistoryEntry } from '@/src/repositories/bookmark.repository';
 import { getVerseByReference } from '@/src/repositories/gita.repository';
@@ -12,7 +12,15 @@ function formatDate(dateKey: string) {
   return date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+function isValidDateKey(value?: string): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
+}
+
 export default function ReadingHistoryScreen() {
+  const { date } = useLocalSearchParams<{ date?: string }>();
   const [entries, setEntries] = useState<ReadingHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -39,8 +47,12 @@ export default function ReadingHistoryScreen() {
       references.push(entry.verseRef);
       grouped.set(entry.activityDate, references);
     }
-    return [...grouped.entries()].map(([date, references]) => ({ date, references }));
-  }, [entries]);
+    return [...grouped.entries()]
+      .filter(([entryDate]) => !isValidDateKey(date) || entryDate === date)
+      .map(([entryDate, references]) => ({ date: entryDate, references }));
+  }, [date, entries]);
+
+  const hasDateFilter = isValidDateKey(date);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -49,8 +61,8 @@ export default function ReadingHistoryScreen() {
           <Text style={styles.back}>‹ BACK</Text>
         </Pressable>
         <Text style={styles.kicker}>YOUR JOURNEY WITH THE GITA</Text>
-        <Text style={styles.title}>Reading history.</Text>
-        <Text style={styles.subtitle}>A quiet record of the verses you have spent time with.</Text>
+        <Text style={styles.title}>{hasDateFilter ? 'That day.' : 'Reading history.'}</Text>
+        <Text style={styles.subtitle}>{hasDateFilter ? formatDate(date) : 'A quiet record of the verses you have spent time with.'}</Text>
       </View>
 
       {loading ? (
@@ -64,9 +76,9 @@ export default function ReadingHistoryScreen() {
       ) : days.length === 0 ? (
         <View style={styles.state}>
           <Text style={styles.emptyMark}>✦</Text>
-          <Text style={styles.emptyTitle}>Your story starts here.</Text>
-          <Text style={styles.stateText}>Read a verse from the Today feed. It will appear here, saved only on this device.</Text>
-          <Pressable accessibilityRole="link" onPress={() => router.replace('/(tabs)')} style={styles.retry}><Text style={styles.retryText}>START READING →</Text></Pressable>
+          <Text style={styles.emptyTitle}>{hasDateFilter ? 'A quiet day.' : 'Your story starts here.'}</Text>
+          <Text style={styles.stateText}>{hasDateFilter ? 'No verses were recorded on this day.' : 'Read a verse from the Today feed. It will appear here, saved only on this device.'}</Text>
+          <Pressable accessibilityRole="link" onPress={() => hasDateFilter ? router.replace('/history') : router.replace('/(tabs)')} style={styles.retry}><Text style={styles.retryText}>{hasDateFilter ? 'VIEW ALL HISTORY →' : 'START READING →'}</Text></Pressable>
         </View>
       ) : (
         <FlatList
