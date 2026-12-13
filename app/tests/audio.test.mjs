@@ -17,6 +17,12 @@ test('recitation URLs require a valid chapter and HTTPS media base URL', () => {
   assert.match(feature, /EXPO_PUBLIC_GITA_AUDIO_BASE_URL/);
 });
 
+test('player exposes all 18 chapters as a selectable playlist with chapter navigation', () => {
+  for (const contract of ['getGitaChapters()', 'chapters.map((item)', 'selectChapter(item.n)', 'player.replace(nextSource)', 'Previous chapter', 'Next chapter', 'activeChapter === 1', 'activeChapter === 18']) {
+    assert.ok(player.includes(contract), `Playlist should implement ${contract}`);
+  }
+});
+
 test('player supports progress, seeking, playback and safe app-background pause', () => {
   for (const contract of ['useAudioPlayer', 'useAudioPlayerStatus', 'player.play()', 'player.pause()', 'player.seekTo(target)', 'AppState.addEventListener', "state !== 'active'", 'status.isBuffering']) {
     assert.ok(player.includes(contract), `Player should implement ${contract}`);

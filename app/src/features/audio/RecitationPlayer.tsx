@@ -1,16 +1,28 @@
-import { useEffect } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 
+import { getGitaChapters } from '@/src/repositories/gita.repository';
 import { colors } from '@/src/theme/colors';
 import { formatAudioTime, getChapterRecitationUrl } from './recitation';
 
 type Props = { chapter: number };
 
 export function RecitationPlayer({ chapter }: Props) {
-  const source = getChapterRecitationUrl(chapter);
-  const player = useAudioPlayer(source, { updateInterval: 500 });
+  const [activeChapter, setActiveChapter] = useState(chapter);
+  const source = getChapterRecitationUrl(activeChapter);
+  const chapters = getGitaChapters();
+  const activeChapterInfo = chapters.find((item) => item.n === activeChapter);
+  const player = useAudioPlayer(getChapterRecitationUrl(chapter), { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
+
+  useEffect(() => {
+    if (chapter === activeChapter) return;
+    setActiveChapter(chapter);
+    const nextSource = getChapterRecitationUrl(chapter);
+    player.pause();
+    if (nextSource) player.replace(nextSource);
+  }, [chapter, activeChapter, player]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -28,17 +40,52 @@ export function RecitationPlayer({ chapter }: Props) {
     void player.seekTo(target).catch((error: unknown) => console.warn('Audio seek failed:', error));
   };
 
+  const selectChapter = (nextChapter: number) => {
+    if (nextChapter < 1 || nextChapter > 18 || nextChapter === activeChapter) return;
+    player.pause();
+    setActiveChapter(nextChapter);
+    const nextSource = getChapterRecitationUrl(nextChapter);
+    if (nextSource) player.replace(nextSource);
+  };
+
   return (
     <View style={styles.card}>
       <View style={styles.headingRow}>
         <View>
           <Text style={styles.eyebrow}>LISTEN & REFLECT</Text>
-          <Text style={styles.title}>Chapter {chapter} recitation</Text>
+          <Text style={styles.title}>Chapter {activeChapter} recitation</Text>
         </View>
         <Text style={styles.audioMark}>♫</Text>
       </View>
+      <View style={styles.chapterHeading}>
+        <Text style={styles.chapterName}>{activeChapterInfo?.english ?? `Chapter ${activeChapter}`}</Text>
+        <Text style={styles.chapterCount}>18 CHAPTERS</Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.playlist}>
+        {chapters.map((item) => (
+          <Pressable
+            key={item.n}
+            accessibilityRole="button"
+            accessibilityLabel={`Select chapter ${item.n}, ${item.english}`}
+            accessibilityState={{ selected: item.n === activeChapter }}
+            onPress={() => selectChapter(item.n)}
+            style={[styles.chapterChip, item.n === activeChapter && styles.chapterChipActive]}
+          >
+            <Text style={[styles.chapterNumber, item.n === activeChapter && styles.chapterNumberActive]}>{String(item.n).padStart(2, '0')}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.chapterNavigation}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Previous chapter" disabled={activeChapter === 1} onPress={() => selectChapter(activeChapter - 1)} style={[styles.chapterNavigationButton, activeChapter === 1 && styles.disabled]}>
+          <Text style={styles.chapterNavigationText}>‹ PREVIOUS</Text>
+        </Pressable>
+        <Text style={styles.chapterPosition}>{activeChapter} / 18</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Next chapter" disabled={activeChapter === 18} onPress={() => selectChapter(activeChapter + 1)} style={[styles.chapterNavigationButton, activeChapter === 18 && styles.disabled]}>
+          <Text style={styles.chapterNavigationText}>NEXT ›</Text>
+        </Pressable>
+      </View>
       {!source ? (
-        <Text style={styles.note}>Recording coming soon. Vedora will add playback after a licensed recitation is available.</Text>
+        <Text style={styles.note}>Recording coming soon. Playback will be enabled when a licensed recitation for this chapter is configured.</Text>
       ) : (
         <>
           <View style={styles.progressTrack}>
@@ -78,12 +125,24 @@ const styles = StyleSheet.create({
   eyebrow: { color: colors.saffron, fontSize: 9, letterSpacing: 1.7, marginBottom: 6 },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   audioMark: { color: colors.antiqueGold, fontSize: 27 },
+  chapterHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11 },
+  chapterName: { color: colors.textSecondary, fontSize: 11, flex: 1, marginRight: 8 },
+  chapterCount: { color: '#7F899B', fontSize: 8, letterSpacing: 1 },
+  playlist: { gap: 7, paddingBottom: 18 },
+  chapterChip: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: '#3B465A', alignItems: 'center', justifyContent: 'center' },
+  chapterChipActive: { backgroundColor: colors.antiqueGold, borderColor: colors.antiqueGold },
+  chapterNumber: { color: colors.textSecondary, fontSize: 10, fontWeight: '600' },
+  chapterNumberActive: { color: colors.background },
+  chapterNavigation: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 16 },
+  chapterNavigationButton: { paddingVertical: 8, paddingHorizontal: 4 },
+  chapterNavigationText: { color: colors.antiqueGold, fontSize: 8, letterSpacing: 1, fontWeight: '700' },
+  chapterPosition: { color: colors.textSecondary, fontSize: 9, fontVariant: ['tabular-nums'] },
   note: { color: colors.textSecondary, fontSize: 12, lineHeight: 19 },
   progressTrack: { height: 4, borderRadius: 4, backgroundColor: '#30394A', overflow: 'hidden' },
   progressFill: { height: 4, borderRadius: 4, backgroundColor: colors.antiqueGold },
   timeRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 },
   time: { color: colors.textSecondary, fontSize: 10, fontVariant: ['tabular-nums'] },
-  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 26, marginTop: 14 },
+  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 11, marginTop: 14 },
   skipButton: { padding: 10 },
   skipText: { color: colors.antiqueGold, fontSize: 12, fontWeight: '600' },
   playButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.antiqueGold, alignItems: 'center', justifyContent: 'center' },

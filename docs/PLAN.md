@@ -27,8 +27,8 @@
 
 ## Phase 3 — Engagement and accessibility
 - [x] Daily verse and opt-in notifications.
-- [x] Add chapter recitation playback controls and pause safely when app backgrounds (recordings remain gated on licensing).
-- [ ] Share card generation and native share sheet.
+- [x] Add chapter recitation playlist, chapter navigation, playback controls and safe app-background pause (recordings remain gated on licensing).
+- [x] Share card generation and native share sheet.
 - [x] Reading progress and gentle goals.
 - [ ] Accessibility, localization and low-end Android optimization.
 
