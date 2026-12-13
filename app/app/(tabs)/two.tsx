@@ -11,8 +11,15 @@ export default function ChaptersScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
-        <Text style={styles.kicker}>EXPLORE THE WISDOM</Text>
-        <Text style={styles.title}>18 chapters.</Text>
+        <View style={styles.headerTop}>
+          <View style={styles.headerCopy}>
+            <Text style={styles.kicker}>EXPLORE THE WISDOM</Text>
+            <Text style={styles.title}>18 chapters.</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Search all Bhagavad Gita verses" onPress={() => router.push('/search')} style={styles.searchButton}>
+            <Text style={styles.searchIcon}>⌕</Text>
+          </Pressable>
+        </View>
         <Text style={styles.subtitle}>One timeless conversation between Krishna and Arjuna.</Text>
       </View>
       <FlatList
@@ -39,6 +46,10 @@ export default function ChaptersScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 24, paddingTop: 22, paddingBottom: 20 },
+  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerCopy: { flex: 1 },
+  searchButton: { width: 46, height: 46, borderRadius: 15, borderWidth: 1, borderColor: '#3A3540', backgroundColor: '#211F29', alignItems: 'center', justifyContent: 'center' },
+  searchIcon: { color: colors.antiqueGold, fontSize: 29, lineHeight: 32 },
   kicker: { color: colors.saffron, fontSize: 9, letterSpacing: 2, marginBottom: 10 },
   title: { color: colors.textPrimary, fontSize: 32, fontWeight: '700', letterSpacing: -1 },
   subtitle: { color: colors.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 8, maxWidth: 280 },

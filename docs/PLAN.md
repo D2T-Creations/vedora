@@ -22,6 +22,7 @@
 - [ ] Build verse detail and language switching.
 - [ ] Implement like/bookmark and local persistence.
 - [ ] Build Explore chapter and topic navigation.
+- [x] Add offline full-text search across all 700 verses, translations and related terms.
 
 ## Phase 3 — Engagement and accessibility
 - [x] Daily verse and opt-in notifications.

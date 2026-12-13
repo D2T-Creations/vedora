@@ -44,6 +44,7 @@
 - [x] Add deterministic daily verse selection and a dedicated daily verse screen with language switch, save and share actions.
 - [x] Add opt-in local daily reading reminders, persisted reminder preferences and a settings screen with 15-minute time controls.
 - [x] Track distinct verses read per local day, calculate current/best reading streaks and persist an adjustable daily verse goal (1–10).
+- [x] Add offline search across Sanskrit, IAST, English, Hindi, verse references, chapter names and related term definitions.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -55,4 +56,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Add reading streaks and gentle goals, then create Supabase migrations and a validated content import pipeline.
+Build audio recitation with playback lifecycle handling. Keep the bundled corpus and SQLite as the offline-first foundation; defer Supabase until accounts and cross-device sync are in scope.
