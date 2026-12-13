@@ -65,6 +65,9 @@ export default function VerseDetailScreen() {
         <View style={styles.topBar}>
           <Pressable onPress={() => router.back()}><Text style={styles.back}>‹ BACK</Text></Pressable>
           <View style={styles.actions}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Create a verse card" onPress={() => router.push(`/verse-card/${verse.ref}`)} style={styles.actionButton}>
+              <Text style={styles.bookmarkText}>▧ CARD</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Share this verse" onPress={() => void handleShare()} style={styles.actionButton}>
               <Text style={styles.bookmarkText}>↗ SHARE</Text>
             </Pressable>

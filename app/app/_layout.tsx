@@ -52,6 +52,7 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chapter/[chapter]" options={{ headerShown: false }} />
         <Stack.Screen name="verse/[ref]" options={{ headerShown: false }} />
+        <Stack.Screen name="verse-card/[ref]" options={{ headerShown: false }} />
         <Stack.Screen name="daily" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
