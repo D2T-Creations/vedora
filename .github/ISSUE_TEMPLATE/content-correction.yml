@@ -1,0 +1,59 @@
+name: Content correction
+description: Report a specific Bhagavad Gita corpus or attribution issue.
+title: "[Content correction]: "
+labels: ["content", "needs-triage"]
+body:
+  - type: input
+    id: verse-reference
+    attributes:
+      label: Verse reference
+      description: Use chapter.verse format, for example 2.47.
+      placeholder: "2.47"
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: Field
+      options:
+        - Sanskrit
+        - IAST transliteration
+        - English meaning
+        - Hindi meaning
+        - Verse reference or ordering
+        - Source attribution
+    validations:
+      required: true
+  - type: textarea
+    id: current-content
+    attributes:
+      label: Current content
+      description: Quote only the relevant portion.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-correction
+    attributes:
+      label: Proposed correction
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Verifiable source
+      description: Provide edition, page, publication details, or stable URL.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why is this a correction?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have not included personal, account, or other sensitive information.
+          required: true
