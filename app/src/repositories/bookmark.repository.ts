@@ -43,6 +43,25 @@ async function getDatabase() {
   return databasePromise;
 }
 
+export interface ChapterReadingProgress {
+  chapter: number;
+  versesRead: number;
+}
+
+/** Count unique verses read in each chapter, regardless of how many days they were revisited. */
+export async function getChapterReadingProgress(): Promise<ChapterReadingProgress[]> {
+  const database = await getDatabase();
+  const rows = await database.getAllAsync<{ chapter: number; verses_read: number }>(
+    `SELECT CAST(SUBSTR(verse_ref, 1, INSTR(verse_ref, '.') - 1) AS INTEGER) AS chapter,
+            COUNT(DISTINCT verse_ref) AS verses_read
+     FROM reading_activity
+     WHERE INSTR(verse_ref, '.') > 1
+     GROUP BY chapter
+     ORDER BY chapter ASC`,
+  );
+  return rows.map((row) => ({ chapter: row.chapter, versesRead: row.verses_read }));
+}
+
 export interface ReadingHistoryEntry {
   activityDate: string;
   verseRef: string;

@@ -1,12 +1,27 @@
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 
 import { getGitaChapters } from '@/src/repositories/gita.repository';
+import { getChapterReadingProgress } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 
 export default function ChaptersScreen() {
   const chapters = getGitaChapters();
+  const [progress, setProgress] = useState<Record<number, number>>({});
+
+  const refreshProgress = useCallback(async () => {
+    try {
+      const rows = await getChapterReadingProgress();
+      setProgress(Object.fromEntries(rows.map((row) => [row.chapter, row.versesRead])));
+    } catch (error) {
+      console.error('Could not load chapter reading progress:', error);
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => { void refreshProgress(); }, [refreshProgress]));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -28,12 +43,15 @@ export default function ChaptersScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" onPress={() => router.push(`/chapter/${item.n}`)} style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${item.english}, ${progress[item.n] ?? 0} of ${item.verses} verses read`} onPress={() => router.push(`/chapter/${item.n}`)} style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}>
             <View style={styles.chapterNumber}><Text style={styles.numberText}>{String(item.n).padStart(2, '0')}</Text></View>
             <View style={styles.chapterCopy}>
               <Text style={styles.chapterName}>{item.english}</Text>
               <Text style={styles.chapterSanskrit}>{item.sanskrit}</Text>
-              <Text style={styles.chapterMeta}>{item.verses} VERSES · CHAPTER {item.n}</Text>
+              <Text style={styles.chapterMeta}>{progress[item.n] ?? 0} / {item.verses} VERSES READ</Text>
+              <View style={styles.progressTrack}>
+                <View style={[styles.progressFill, { width: `${Math.min(100, ((progress[item.n] ?? 0) / item.verses) * 100)}%` }]} />
+              </View>
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
@@ -61,6 +79,8 @@ const styles = StyleSheet.create({
   chapterName: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   chapterSanskrit: { color: colors.antiqueGold, fontSize: 12, marginTop: 3 },
   chapterMeta: { color: '#78869D', fontSize: 8, letterSpacing: 1.2, marginTop: 7 },
+  progressTrack: { height: 3, borderRadius: 2, backgroundColor: '#29344A', marginTop: 7, overflow: 'hidden' },
+  progressFill: { height: 3, borderRadius: 2, backgroundColor: colors.saffron },
   chevron: { color: '#8290A6', fontSize: 26, paddingHorizontal: 3 },
   pressed: { opacity: 0.7 },
 });
