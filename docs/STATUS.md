@@ -37,6 +37,7 @@
 - [x] Add chapter-to-verse navigation and individual verse detail screens.
 - [x] Display corpus publisher and source attribution on verse detail screens.
 - [x] Persist the last-read verse locally and resume the feed at that position after restart.
+- [x] Add Node.js test-runner checks for corpus totals, references, translations, chapter counts and ordering.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -48,4 +49,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Add automated tests, then review the scripture source/licensing before release.
+Expand repository and UI tests, then review the scripture source/licensing before release.
