@@ -33,7 +33,8 @@
 - [ ] Complete accessibility, localization and low-end Android optimization (core labels/touch targets added; search defers matching, feed chapter lookup/layout callbacks are memoized, and verse text can scroll within its card when enlarged).
 
 ## Phase 4 — Release readiness
-- [ ] Privacy policy, terms, content attribution and correction process.
+- [ ] Publish reviewed privacy policy and terms; pre-release drafts now exist in `docs/PRIVACY_POLICY_DRAFT.md` and `docs/TERMS_OF_USE_DRAFT.md`.
+- [ ] Document a public content correction process.
 - [ ] Analytics and crash monitoring with consent/privacy review.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles.
 - [ ] Verify internal/production EAS builds with the project owner account and credentials.

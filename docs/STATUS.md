@@ -52,9 +52,11 @@
 - [x] Optimize the 700-verse feed's chapter metadata lookup and stabilize its fixed-height item-layout callback; keep native font scaling enabled.
 - [x] Allow verse content to scroll inside the feed card when system text scaling makes Sanskrit or translations exceed the available space; native font scaling remains enabled.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles. EAS cloud builds still require owner account setup and credentials.
+- [x] Draft implementation-specific privacy and terms documents; both remain pre-release drafts with operator/contact/legal review placeholders.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
+- [ ] Complete privacy/terms review, publish stable policy URLs, and add in-app/store links.
 
 ## Known issues
 - Initial `npx create-expo-app` failed under `/usr/local/bin/node` v18.13.0 (`ReferenceError: File is not defined`). Retried successfully with Node v22.19.0 via NVM.
