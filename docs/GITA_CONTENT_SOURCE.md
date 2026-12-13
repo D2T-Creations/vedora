@@ -14,15 +14,31 @@ The initial app corpus is copied from the existing GitaLock project dataset:
 
 The snapshot contains 18 chapters and 700 uniquely referenced verses. Each verse includes Sanskrit Devanagari, IAST transliteration, Hindi and English translations, speaker, topic terms, and a source URL.
 
-## Attribution and rights
+## Attribution and rights review — 2026-12-14
 
-The source research page states that the Sanskrit text is public domain and that the Trust's Hindi and English translations may be quoted, taught from, and built on with credit to **Hansi Gita Bhawan Trust** and a link to its research page. Preserve this attribution in the app and any redistributed content export. Re-check the source terms before release or material changes to the corpus.
+The Trust's research page states that:
+
+- The Sanskrit text is public domain. The Trust says it transcribed the text from published editions and cross-checked it against other editions.
+- The English and Hindi translations are the Trust's own copyrighted work.
+- The translations may be quoted, taught from, and built on freely when attributed to **Hansi Gita Bhawan Trust** with a link to the research page.
+
+This wording supports using the attributed translations as part of this learning app. However, the page does not identify an OSI-style open-source licence or expressly spell out blanket permission for republishing the complete raw translation dataset, sublicensing it, or distributing it as a standalone corpus. Do not describe the corpus as CC-licensed, public domain in its entirety, or unrestricted. Obtain written confirmation from the Trust before offering corpus downloads, sublicensing the translations, or relying on broader commercial redistribution rights.
+
+Preserve attribution in the app and any content export. Re-check the Trust's terms before release and whenever the corpus changes. This is a source-terms review, not legal advice.
 
 Required attribution:
 
 > Hansi Gita Bhawan Trust, *The Bhagavad Gita: 700 verses, Sanskrit with English and Hindi translation*. https://gitabhawan.org.in/gita/research
 
-This permission note records the source's stated terms; it is not a legal opinion. Verify all content and redistribution rights before commercial publication. Audio, commentary, fonts, and artwork require separate source and rights records.
+Audio, commentary, fonts, and artwork require separate source and rights records. Keep a copy of the source terms and any written permission received from the Trust with release records.
+
+### Release gates
+
+- [x] Record publisher, source URL, corpus snapshot date and checksum.
+- [x] Show publisher and source attribution on individual verse screens.
+- [ ] Confirm with the Trust whether bundling all translations in a downloadable/commercial app is covered by its permission, and whether any additional notice is required.
+- [ ] Do not provide standalone corpus exports until redistribution terms are confirmed in writing.
+- [ ] Recheck rights for every non-scripture asset before release.
 
 ## Data rules
 

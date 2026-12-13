@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const repositoryPath = fileURLToPath(new URL('../src/repositories/bookmark.repository.ts', import.meta.url));
+const repository = await readFile(repositoryPath, 'utf8');
+
+test('bookmark table uses unique verse references and creation timestamps', () => {
+  assert.match(repository, /CREATE TABLE IF NOT EXISTS bookmarks/);
+  assert.match(repository, /verse_ref TEXT PRIMARY KEY NOT NULL/);
+  assert.match(repository, /created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP/);
+});
+
+test('saved verses are ordered newest first with deterministic tie ordering', () => {
+  assert.match(repository, /SELECT verse_ref FROM bookmarks ORDER BY created_at DESC, verse_ref ASC/);
+});
+
+test('bookmark lookups and mutations use parameterized references', () => {
+  assert.match(repository, /SELECT verse_ref FROM bookmarks WHERE verse_ref = \?/);
+  assert.match(repository, /DELETE FROM bookmarks WHERE verse_ref = \?/);
+  assert.match(repository, /INSERT INTO bookmarks \(verse_ref\) VALUES \(\?\)/);
+});
+
+test('bookmark toggle returns the resulting saved state', () => {
+  assert.match(repository, /if \(existing\) \{[\s\S]*?return false;[\s\S]*?\}[\s\S]*?INSERT INTO bookmarks[\s\S]*?return true;/);
+});
+
+test('reading progress keeps one row and upserts the latest verse', () => {
+  assert.match(repository, /CREATE TABLE IF NOT EXISTS reading_progress/);
+  assert.match(repository, /id INTEGER PRIMARY KEY CHECK \(id = 1\)/);
+  assert.match(repository, /SELECT verse_ref FROM reading_progress WHERE id = 1/);
+  assert.match(repository, /ON CONFLICT\(id\) DO UPDATE SET[\s\S]*?verse_ref = excluded\.verse_ref/);
+});
+
+test('database connection is initialized once and reused', () => {
+  assert.match(repository, /let databasePromise: Promise<SQLite\.SQLiteDatabase> \| undefined/);
+  assert.match(repository, /if \(!databasePromise\)/);
+});

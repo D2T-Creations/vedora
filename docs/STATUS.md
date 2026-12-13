@@ -38,6 +38,8 @@
 - [x] Display corpus publisher and source attribution on verse detail screens.
 - [x] Persist the last-read verse locally and resume the feed at that position after restart.
 - [x] Add Node.js test-runner checks for corpus totals, references, translations, chapter counts and ordering.
+- [x] Add repository contract checks for SQLite bookmarks and reading progress.
+- [x] Review scripture source terms, document redistribution release gates and make verse-source attribution link clickable.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 

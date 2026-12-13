@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -66,7 +66,13 @@ export default function VerseDetailScreen() {
           <Text style={styles.meaningLabel}>TEXT & TRANSLATION SOURCE</Text>
           <Text style={styles.sourceTitle}>{source.publisher}</Text>
           <Text style={styles.sourceCopy}>The Bhagavad Gita — 700 verses, Sanskrit with English and Hindi translation.</Text>
-          <Text style={styles.sourceUrl}>{source.sourceUrl}</Text>
+          <Text
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(source.sourceUrl)}
+            style={styles.sourceUrl}
+          >
+            {source.sourceUrl}
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
