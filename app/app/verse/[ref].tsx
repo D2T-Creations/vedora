@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getGitaChapters, getGitaCorpusMetadata, getVerseByReference } from '@/src/repositories/gita.repository';
 import { getSavedVerseRefs, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
+import { RecitationPlayer } from '@/src/features/audio/RecitationPlayer';
 
 export default function VerseDetailScreen() {
   const { ref } = useLocalSearchParams<{ ref: string }>();
@@ -84,6 +85,7 @@ export default function VerseDetailScreen() {
         </View>
         <Text style={styles.meaningLabel}>MEANING</Text>
         <Text style={styles.meaning}>{language === 'english' ? verse.english : verse.hindi}</Text>
+        <RecitationPlayer chapter={verse.chapter} />
         {verse.terms.length > 0 && (
           <View style={styles.termsBlock}>
             <Text style={styles.meaningLabel}>RELATED THEMES</Text>

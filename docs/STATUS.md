@@ -45,6 +45,7 @@
 - [x] Add opt-in local daily reading reminders, persisted reminder preferences and a settings screen with 15-minute time controls.
 - [x] Track distinct verses read per local day, calculate current/best reading streaks and persist an adjustable daily verse goal (1–10).
 - [x] Add offline search across Sanskrit, IAST, English, Hindi, verse references, chapter names and related term definitions.
+- [x] Add chapter-level audio player, seek controls, playback progress and app-background pause handling; recording URLs remain unset until licensed media is approved.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
