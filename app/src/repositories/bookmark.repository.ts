@@ -13,6 +13,13 @@ async function getDatabase() {
           verse_ref TEXT PRIMARY KEY NOT NULL,
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS reminder_preferences (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          enabled INTEGER NOT NULL DEFAULT 0,
+          hour INTEGER NOT NULL DEFAULT 8,
+          minute INTEGER NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE TABLE IF NOT EXISTS reading_progress (
           id INTEGER PRIMARY KEY CHECK (id = 1),
           verse_ref TEXT NOT NULL,
@@ -24,6 +31,36 @@ async function getDatabase() {
   }
 
   return databasePromise;
+}
+
+export interface ReminderPreferences {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+}
+
+export async function getReminderPreferences(): Promise<ReminderPreferences> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ enabled: number; hour: number; minute: number }>(
+    'SELECT enabled, hour, minute FROM reminder_preferences WHERE id = 1',
+  );
+  return row ? { enabled: row.enabled === 1, hour: row.hour, minute: row.minute } : { enabled: false, hour: 8, minute: 0 };
+}
+
+export async function saveReminderPreferences(preferences: ReminderPreferences): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync(
+    `INSERT INTO reminder_preferences (id, enabled, hour, minute, updated_at)
+     VALUES (1, ?, ?, ?, CURRENT_TIMESTAMP)
+     ON CONFLICT(id) DO UPDATE SET
+       enabled = excluded.enabled,
+       hour = excluded.hour,
+       minute = excluded.minute,
+       updated_at = CURRENT_TIMESTAMP`,
+    preferences.enabled ? 1 : 0,
+    preferences.hour,
+    preferences.minute,
+  );
 }
 
 export async function getSavedVerseRefs(): Promise<string[]> {

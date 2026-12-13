@@ -24,7 +24,7 @@
 - [ ] Build Explore chapter and topic navigation.
 
 ## Phase 3 — Engagement and accessibility
-- [ ] Daily verse and opt-in notifications.
+- [x] Daily verse and opt-in notifications.
 - [ ] Audio recitation and lifecycle handling.
 - [ ] Share card generation and native share sheet.
 - [ ] Reading progress and gentle goals.

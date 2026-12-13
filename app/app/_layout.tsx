@@ -3,6 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
+import '@/src/services/reminders';
 
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -51,6 +52,8 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chapter/[chapter]" options={{ headerShown: false }} />
         <Stack.Screen name="verse/[ref]" options={{ headerShown: false }} />
+        <Stack.Screen name="daily" options={{ headerShown: false }} />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>

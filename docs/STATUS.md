@@ -42,6 +42,7 @@
 - [x] Review scripture source terms, document redistribution release gates and make verse-source attribution link clickable.
 - [x] Add native verse sharing with Sanskrit, transliteration, selected translation and source attribution.
 - [x] Add deterministic daily verse selection and a dedicated daily verse screen with language switch, save and share actions.
+- [x] Add opt-in local daily reading reminders, persisted reminder preferences and a settings screen with 15-minute time controls.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -53,4 +54,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Add deeper UI/integration tests, then create Supabase migrations and content import pipeline.
+Add reading streaks and gentle goals, then create Supabase migrations and a validated content import pipeline.

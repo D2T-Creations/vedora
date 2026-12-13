@@ -146,7 +146,7 @@ export default function FeedScreen() {
           <Text style={styles.brand}>vedora<Text style={styles.brandDot}>.</Text></Text>
           <Text style={styles.tagline}>ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reading settings" style={styles.profileButton}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Reading settings" onPress={() => router.push('/settings')} style={styles.profileButton}>
           <Text style={styles.profileInitial}>ॐ</Text>
         </Pressable>
       </View>

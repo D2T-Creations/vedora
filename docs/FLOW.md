@@ -13,6 +13,8 @@ App
  │   └─ Topic collection
  ├─ Daily verse
  │   └─ Today's selected verse → full verse detail / reflection
+ └─ Settings
+     └─ Optional local daily reminder → choose time / disable
  ├─ Saved
  │   └─ Verse detail
  └─ Profile / Settings

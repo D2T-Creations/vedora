@@ -37,3 +37,9 @@ test('database connection is initialized once and reused', () => {
   assert.match(repository, /let databasePromise: Promise<SQLite\.SQLiteDatabase> \| undefined/);
   assert.match(repository, /if \(!databasePromise\)/);
 });
+
+test('daily reminder preferences are stored locally with a single-row upsert', () => {
+  assert.match(repository, /CREATE TABLE IF NOT EXISTS reminder_preferences/);
+  assert.match(repository, /SELECT enabled, hour, minute FROM reminder_preferences WHERE id = 1/);
+  assert.match(repository, /ON CONFLICT\(id\) DO UPDATE SET[\s\S]*enabled = excluded\.enabled[\s\S]*hour = excluded\.hour[\s\S]*minute = excluded\.minute/);
+});
