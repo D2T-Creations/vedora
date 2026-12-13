@@ -26,6 +26,16 @@ test('translation selectors expose labelled selected states and usable touch tar
   assert.match(screens[3], /languageOption: \{[^}]*minHeight: 44/);
 });
 
+test('reading feed uses constant-time chapter lookup and stable item layout calculations', () => {
+  const feed = read('../app/(tabs)/index.tsx');
+  assert.match(feed, /new Map\(chapters\.map\(\(chapter\) => \[chapter\.n, chapter\]\)\)/);
+  assert.match(feed, /chaptersByNumber\.get\(item\.chapter\)/);
+  assert.match(feed, /const getFeedItemLayout = useCallback\(/);
+  assert.match(feed, /getItemLayout=\{getFeedItemLayout\}/);
+  assert.doesNotMatch(feed, /chapters\.find\(\(entry\) => entry\.n === item\.chapter\)/);
+  assert.doesNotMatch(feed, /allowFontScaling=\{false\}/);
+});
+
 test('search defers expensive corpus matching and batches virtualized result rendering', () => {
   const search = read('../app/search.tsx');
   assert.match(search, /useDeferredValue\(query\)/);

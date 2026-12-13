@@ -23,6 +23,7 @@ import { calculateReadingStats, toLocalDateKey } from '@/src/utils/reading-stats
 export default function FeedScreen() {
   const verses = useMemo(() => getAllVerses(), []);
   const chapters = useMemo(() => getGitaChapters(), []);
+  const chaptersByNumber = useMemo(() => new Map(chapters.map((chapter) => [chapter.n, chapter])), [chapters]);
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [activeIndex, setActiveIndex] = useState(0);
   const [progressLoaded, setProgressLoaded] = useState(false);
@@ -120,8 +121,14 @@ export default function FeedScreen() {
     }
   }, []);
 
+  const getFeedItemLayout = useCallback((_: ArrayLike<Verse> | null | undefined, index: number) => ({
+    length: feedHeight,
+    offset: feedHeight * index,
+    index,
+  }), [feedHeight]);
+
   const renderVerse: ListRenderItem<Verse> = useCallback(({ item, index }) => {
-    const chapter = chapters.find((entry) => entry.n === item.chapter);
+    const chapter = chaptersByNumber.get(item.chapter);
     const isSaved = saved.has(item.ref);
 
     return (
@@ -171,7 +178,7 @@ export default function FeedScreen() {
         </View>
       </View>
     );
-  }, [chapters, feedHeight, handleToggleSaved, height, language, saved]);
+  }, [chaptersByNumber, feedHeight, handleToggleSaved, height, language, saved]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -234,7 +241,7 @@ export default function FeedScreen() {
             maxToRenderPerBatch={3}
             windowSize={4}
             removeClippedSubviews
-            getItemLayout={(_, index) => ({ length: feedHeight, offset: feedHeight * index, index })}
+            getItemLayout={getFeedItemLayout}
             onScrollToIndexFailed={({ index }) => {
               requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: feedHeight * index, animated: false }));
             }}
