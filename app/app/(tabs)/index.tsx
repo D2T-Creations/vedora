@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getAllVerses, getGitaChapters } from '@/src/repositories/gita.repository';
+import { getAllVerses, getGitaChapters, getVerseByReference } from '@/src/repositories/gita.repository';
 import { getDailyReadingGoal, getLastReadVerseRef, getReadingActivityDates, getSavedVerseRefs, getTodayReadVerseCount, recordReadVerse, saveDailyReadingGoal, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 import type { Verse } from '@/src/types/verse';
@@ -27,6 +27,7 @@ export default function FeedScreen() {
   const chaptersByNumber = useMemo(() => new Map(chapters.map((chapter) => [chapter.n, chapter])), [chapters]);
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [resumeReference, setResumeReference] = useState<string | null>(null);
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [readingStats, setReadingStats] = useState({ todayCount: 0, currentStreak: 0, bestStreak: 0, totalReadingDays: 0 });
   const [dailyGoal, setDailyGoal] = useState(1);
@@ -67,7 +68,10 @@ export default function FeedScreen() {
       .then((reference) => {
         if (!active) return;
         const index = reference ? verses.findIndex((verse) => verse.ref === reference) : -1;
-        if (index >= 0) setActiveIndex(index);
+        if (index >= 0) {
+          setActiveIndex(index);
+          setResumeReference(reference);
+        }
         setProgressLoaded(true);
       })
       .catch((error: unknown) => {
@@ -107,10 +111,18 @@ export default function FeedScreen() {
     if (!feedHeight) return;
     const index = Math.min(verses.length - 1, Math.round(event.nativeEvent.contentOffset.y / feedHeight));
     setActiveIndex(index);
+    setResumeReference(verses[index].ref);
     void saveLastReadVerseRef(verses[index].ref).catch((error: unknown) => {
       console.error('Could not save reading progress:', error);
     });
   }, [feedHeight, verses]);
+
+  const resumeVerse = resumeReference ? getVerseByReference(resumeReference) : undefined;
+  const resumeIndex = resumeReference ? verses.findIndex((verse) => verse.ref === resumeReference) : -1;
+  const resumeReading = useCallback(() => {
+    if (resumeIndex < 0) return;
+    listRef.current?.scrollToIndex({ index: resumeIndex, animated: true });
+  }, [resumeIndex]);
 
   const changeDailyGoal = useCallback(async (nextGoal: number) => {
     const next = Math.min(10, Math.max(1, nextGoal));
@@ -204,6 +216,16 @@ export default function FeedScreen() {
         <Text style={styles.dailyLinkText}>✦  OPEN TODAY'S VERSE  <Text style={styles.dailyArrow}>→</Text></Text>
       </Pressable>
 
+      {resumeVerse && (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Continue reading at Bhagavad Gita ${resumeVerse.ref}`} onPress={resumeReading} style={styles.resumeLink}>
+          <View style={styles.resumeCopy}>
+            <Text style={styles.resumeKicker}>PICK UP WHERE YOU LEFT OFF</Text>
+            <Text style={styles.resumeTitle}>Chapter {resumeVerse.chapter} · Verse {resumeVerse.ref.split('.')[1]}</Text>
+          </View>
+          <Text style={styles.resumeArrow}>CONTINUE →</Text>
+        </Pressable>
+      )}
+
       <View style={styles.progressCard}>
         <View style={styles.streakBlock}>
           <Text accessibilityLabel={`${readingStats.currentStreak} day current reading streak`} style={styles.streakNumber}>🔥 {readingStats.currentStreak}</Text>
@@ -275,6 +297,11 @@ const styles = StyleSheet.create({
   dailyLink: { marginHorizontal: 24, marginBottom: 17, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#665338', backgroundColor: '#171B25' },
   dailyLinkText: { color: colors.antiqueGold, fontSize: 9, fontWeight: '600', letterSpacing: 1.3, textAlign: 'center' },
   dailyArrow: { color: colors.saffron, fontSize: 13 },
+  resumeLink: { marginHorizontal: 24, marginTop: -8, marginBottom: 14, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, borderWidth: 1, borderColor: '#665338', backgroundColor: '#211F29', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  resumeCopy: { flex: 1 },
+  resumeKicker: { color: colors.antiqueGold, fontSize: 8, letterSpacing: 1.1 },
+  resumeTitle: { color: colors.textPrimary, fontSize: 12, fontWeight: '600', marginTop: 4 },
+  resumeArrow: { color: colors.saffron, fontSize: 8, letterSpacing: 1, fontWeight: '700' },
   progressCard: { marginHorizontal: 24, marginBottom: 17, padding: 13, borderRadius: 16, borderWidth: 1, borderColor: '#263149', backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
   streakBlock: { width: 92 },
   streakNumber: { color: colors.textPrimary, fontSize: 20, fontWeight: '700' },
