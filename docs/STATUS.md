@@ -52,6 +52,7 @@
 - [x] Optimize the 700-verse feed's chapter metadata lookup and stabilize its fixed-height item-layout callback; keep native font scaling enabled.
 - [x] Allow verse content to scroll inside the feed card when system text scaling makes Sanskrit or translations exceed the available space; native font scaling remains enabled.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles. EAS cloud builds still require owner account setup and credentials.
+- [x] Configure GitHub Actions checkout to initialize SHA-256 repositories correctly and verify the checked-out object format before running mobile checks.
 - [x] Draft implementation-specific privacy and terms documents; both remain pre-release drafts with operator/contact/legal review placeholders.
 - [x] Define a traceable content correction workflow and structured GitHub issue template; no public in-app reporting channel or response-time commitment exists yet.
 - [x] Add an in-app About & Sources screen with live corpus metadata, source link, cautious translation-rights note, and GitHub correction-report link.
