@@ -1,0 +1,45 @@
+# Project status
+
+**Last updated:** 2026-12-14  
+**Overall:** Foundation scaffold created; canonical 700-verse corpus integrated; app screens still pending.
+
+## Current workspace
+- Root: `reels/`
+- Mobile app: `app/`
+- Web workspace: `web/` (placeholder; framework/scope not initialized)
+- Backend: `supabase/` (Supabase-first; no separate API server currently)
+- Framework: Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router.
+- Template: Expo Router tabs.
+- Node used for scaffold: v22.19.0 from `~/.nvm/versions/node/v22.19.0/bin`.
+- Root system Node resolves to v18.13.0; use Node 22 for Expo commands.
+
+## Completed
+- [x] Initialized `app/` with `create-expo-app --template tabs` (renamed from `mobile/`).
+- [x] Renamed package to `gita-reels-app` and refreshed package lock.
+- [x] Added `web/` placeholder and `supabase/{migrations,functions,seed}/` structure.
+- [x] Installed template dependencies.
+- [x] Added initial product, architecture, schema, flow, design, plan and engineering rules documentation.
+
+## In progress / not done
+- [x] Installed Expo-compatible Gesture Handler, FlashList, Image, Audio, SQLite, Notifications, Haptics and Asset modules.
+- [x] Added Supabase client, TanStack Query, Zustand and Zod dependencies.
+- [x] Added initial `src/` feature structure, theme tokens, Verse type, Supabase client placeholder and `.env.example`.
+- [x] Imported canonical 700-verse corpus from existing GitaLock dataset into `app/src/data/gita/corpus.json`.
+- [x] Added typed Gita repository for all verses, chapter lookup, verse lookup and corpus metadata.
+- [x] Recorded source attribution, licensing notes and checksum in `docs/GITA_CONTENT_SOURCE.md`.
+- [x] Validated corpus: 700 unique references across 18 chapters; required text fields populated.
+- [x] TypeScript check passes (`npm run typecheck`).
+- [x] Expo Doctor passes (20/20 checks).
+- [ ] Replace starter template screens with Gita Reels UI using the real bundled corpus.
+- [ ] Create Supabase migrations and content import pipeline.
+- [ ] Add tests, linting, EAS configuration and CI.
+
+## Known issues
+- Initial `npx create-expo-app` failed under `/usr/local/bin/node` v18.13.0 (`ReferenceError: File is not defined`). Retried successfully with Node v22.19.0 via NVM.
+- Workspace root did not contain a Git repository before scaffold. Expo created a Git repository inside `app/`; decide whether to use a single root repository and consolidate Git metadata before normal commits. Do not delete the nested `.git` directory without explicit review.
+- Scaffold install reported 3 moderate npm audit findings. Review with `npm audit` before attempting automatic fixes; do not use `--force` blindly.
+- No Supabase project, credentials, or licensed media has been configured. The initial scripture corpus is bundled locally.
+- No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
+
+## Next action
+Verify the app typecheck, then implement the first feed screen using `getAllVerses()` and the bundled corpus.

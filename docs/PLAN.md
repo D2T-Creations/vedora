@@ -1,0 +1,51 @@
+# Development plan
+
+## Phase 0 — Foundation (current)
+- [x] Create Expo Router tabs application in `app/`.
+- [x] Reserve `web/` for the future web experience.
+- [x] Create root `supabase/` workspace for migrations, functions and seed content.
+- [ ] Install and verify core mobile dependencies.
+- [ ] Add app source structure, theme and environment example.
+- [ ] Add lint/typecheck/test scripts and baseline checks.
+- [ ] Document architecture, product, schema, design, flows and rules.
+
+## Phase 1 — Content foundation
+- [ ] Select a canonical Gita edition and approved content sources.
+- [ ] Verify licenses for Sanskrit text, translations, commentaries, audio and artwork.
+- [ ] Create Supabase project and migrations under `supabase/migrations/`.
+- [ ] Import all chapters/verses with validation and provenance.
+- [ ] Build chapter/verse repository and local cache.
+
+## Phase 2 — Core reading experience
+- [ ] Build app shell and bottom navigation.
+- [ ] Build paginated verse feed and bounded prefetch.
+- [ ] Build verse detail and language switching.
+- [ ] Implement like/bookmark and local persistence.
+- [ ] Build Explore chapter and topic navigation.
+
+## Phase 3 — Engagement and accessibility
+- [ ] Daily verse and opt-in notifications.
+- [ ] Audio recitation and lifecycle handling.
+- [ ] Share card generation and native share sheet.
+- [ ] Reading progress and gentle goals.
+- [ ] Accessibility, localization and low-end Android optimization.
+
+## Phase 4 — Release readiness
+- [ ] Privacy policy, terms, content attribution and correction process.
+- [ ] Analytics and crash monitoring with consent/privacy review.
+- [ ] Automated tests and EAS preview builds.
+- [ ] Test on representative physical Android devices and poor networks.
+- [ ] Play Store listing, screenshots and closed testing.
+
+## Phase 5 — Post-MVP
+- [ ] AI question answering with retrieval, citations, safety and evaluation.
+- [ ] Additional Indian languages and audio.
+- [ ] Quizzes, guided journeys and other scriptures.
+
+## Definition of done
+- TypeScript check and lint pass.
+- Relevant unit/component tests pass.
+- Loading, error, empty and offline states are handled.
+- Accessibility labels and dynamic text are considered.
+- No secrets or unlicensed assets committed.
+- Documentation/status updated with known limitations.
