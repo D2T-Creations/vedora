@@ -1,43 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vedora Web
 
-## Getting Started
+Public web reading experience for the Bhagavad Gita — the web counterpart of the Vedora mobile app (`../app/`). Same bundled corpus (700 verses, 18 chapters, Hansi Gita Bhawan Trust), same dark devotional theme. Reading needs no account; saved verses, progress, streaks and preferences stay in the browser (`localStorage`).
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Cache Components, Turbopack) · React 19 · TypeScript (strict)
+- Tailwind CSS v4 (CSS-first theme in `src/app/globals.css`)
+- Fonts via `next/font/google`: Inter, Noto Serif Devanagari (Sanskrit), Noto Sans Devanagari (Hindi)
+
+## Requirements
+
+- **Node 22** (e.g. `~/.nvm/versions/node/v22.19.0/bin`). System Node 18 breaks Next.js 16 (`availableParallelism is not a function`).
+- npm
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+export PATH="$HOME/.nvm/versions/node/v22.19.0/bin:$PATH"
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL for deploys
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verify
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run start                # production server on :3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+| Route | What |
+|---|---|
+| `/` | Vertical snap feed of all 700 verses (resume last-read, streak + daily goal) |
+| `/daily` | Deterministic daily verse (request-time date via `connection()` + Suspense) |
+| `/chapters`, `/chapters/[chapter]` | Chapter index (18) + verse lists |
+| `/verse/[ref]` | Verse detail: Sanskrit, IAST, EN/HI meaning, audio, terms, source, prev/next (SSG, 700) |
+| `/verse/[ref]/card` | Branded verse-card studio with PNG download |
+| `/topics/[slug]` | Glossary term pages (40 terms) |
+| `/saved` | On-device saved verses |
+| `/search` | Offline full-corpus search (browser) |
+| `/settings` | Language (EN/HI), verse text size, saved-verses export |
+| `/about` | Source, attribution and licensing notes |
+| `/sitemap.xml`, `/robots.txt` | SEO (764 URLs: static + chapters + verses + topics) |
+| `/opengraph-image`, `/verse/[ref]/opengraph-image` | Generated OG cards |
 
-To learn more about Next.js, take a look at the following resources:
+## Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `.env.example`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `NEXT_PUBLIC_SITE_URL` — public origin for canonical/OG/sitemap URLs. Defaults to `http://localhost:3000`; **set the real domain before deploying**.
+- `NEXT_PUBLIC_GITA_AUDIO_BASE_URL` — optional https base URL serving `chapter-1.mp3 … chapter-18.mp3`. Leave unset until licensed recordings are approved; the player then renders a disabled state.
 
-## Deploy on Vercel
+## Layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+web/
+├── src/
+│   ├── app/          # App Router routes, layout, globals.css, sitemap/robots/OG
+│   ├── components/   # feed, nav, verse cards, players, panels
+│   ├── lib/          # gita corpus repository, reading logic, storage, audio, share
+│   └── data/gita/corpus.json   # byte-identical copy of ../app corpus (SHA-256 d95a8a26…)
+└── tests/            # Node test runner: corpus integrity + reading/audio logic
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Gita Reels Web
-
-Reserved for the public website and, if needed, a web-based reading experience/admin console.
-
-Recommended stack when implementation begins: Next.js + TypeScript. Keep scripture content and user data access behind shared API/repository contracts; use Supabase for auth and data initially.
-
-Initialized with Next.js + TypeScript (App Router, Tailwind CSS, ESLint). Web product scope (marketing site, reader, or admin console) still to be decided.
+Outside `web/` nothing is read at runtime. Content rules and attribution: see `../docs/GITA_CONTENT_SOURCE.md` and `/about`.
