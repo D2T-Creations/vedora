@@ -36,7 +36,7 @@
 - [x] Persist saved verses locally with Expo SQLite and add a Saved tab.
 - [x] Add chapter-to-verse navigation and individual verse detail screens.
 - [x] Display corpus publisher and source attribution on verse detail screens.
-- [ ] Persist reading position across app restarts.
+- [x] Persist the last-read verse locally and resume the feed at that position after restart.
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
 
@@ -48,4 +48,4 @@
 - No separate `api/` service exists. Supabase currently provides the backend. Add a custom API service only when substantial custom server-side logic (for example, the grounded AI assistant) requires it.
 
 ## Next action
-Persist reading position, then add automated tests and review the scripture source/licensing before release.
+Add automated tests, then review the scripture source/licensing before release.

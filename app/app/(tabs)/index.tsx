@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import {
   FlatList,
@@ -15,7 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getAllVerses, getGitaChapters } from '@/src/repositories/gita.repository';
-import { getSavedVerseRefs, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
+import { getLastReadVerseRef, getSavedVerseRefs, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 import type { Verse } from '@/src/types/verse';
 
@@ -24,6 +24,8 @@ export default function FeedScreen() {
   const chapters = useMemo(() => getGitaChapters(), []);
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const listRef = useRef<FlatList<Verse>>(null);
   const [feedHeight, setFeedHeight] = useState(0);
   const [language, setLanguage] = useState<'english' | 'hindi'>('english');
   const insets = useSafeAreaInsets();
@@ -38,6 +40,27 @@ export default function FeedScreen() {
       .catch((error: unknown) => console.error('Could not load saved verses:', error));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    getLastReadVerseRef()
+      .then((reference) => {
+        if (!active) return;
+        const index = reference ? verses.findIndex((verse) => verse.ref === reference) : -1;
+        if (index >= 0) setActiveIndex(index);
+        setProgressLoaded(true);
+      })
+      .catch((error: unknown) => {
+        console.error('Could not load reading progress:', error);
+        if (active) setProgressLoaded(true);
+      });
+    return () => { active = false; };
+  }, [verses]);
+
+  useEffect(() => {
+    if (!progressLoaded || !feedHeight || activeIndex === 0) return;
+    listRef.current?.scrollToIndex({ index: activeIndex, animated: false });
+  }, [activeIndex, feedHeight, progressLoaded]);
 
   const handleToggleSaved = useCallback(async (ref: string) => {
     try {
@@ -55,7 +78,11 @@ export default function FeedScreen() {
 
   const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!feedHeight) return;
-    setActiveIndex(Math.min(verses.length - 1, Math.round(event.nativeEvent.contentOffset.y / feedHeight)));
+    const index = Math.min(verses.length - 1, Math.round(event.nativeEvent.contentOffset.y / feedHeight));
+    setActiveIndex(index);
+    void saveLastReadVerseRef(verses[index].ref).catch((error: unknown) => {
+      console.error('Could not save reading progress:', error);
+    });
   }, [feedHeight, verses.length]);
 
   const renderVerse: ListRenderItem<Verse> = useCallback(({ item, index }) => {
@@ -135,6 +162,7 @@ export default function FeedScreen() {
       <View style={styles.feed} onLayout={(event) => setFeedHeight(event.nativeEvent.layout.height)}>
         {feedHeight > 0 && (
           <FlatList
+            ref={listRef}
             data={verses}
             renderItem={renderVerse}
             keyExtractor={(item) => item.ref}
@@ -147,6 +175,9 @@ export default function FeedScreen() {
             windowSize={4}
             removeClippedSubviews
             getItemLayout={(_, index) => ({ length: feedHeight, offset: feedHeight * index, index })}
+            onScrollToIndexFailed={({ index }) => {
+              requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: feedHeight * index, animated: false }));
+            }}
           />
         )}
       </View>

@@ -13,6 +13,11 @@ async function getDatabase() {
           verse_ref TEXT PRIMARY KEY NOT NULL,
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS reading_progress (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          verse_ref TEXT NOT NULL,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
       `);
       return database;
     })();
@@ -52,4 +57,24 @@ export async function toggleSavedVerse(reference: string): Promise<boolean> {
 
   await database.runAsync('INSERT INTO bookmarks (verse_ref) VALUES (?)', reference);
   return true;
+}
+
+export async function getLastReadVerseRef(): Promise<string | null> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ verse_ref: string }>(
+    'SELECT verse_ref FROM reading_progress WHERE id = 1',
+  );
+  return row?.verse_ref ?? null;
+}
+
+export async function saveLastReadVerseRef(reference: string): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync(
+    `INSERT INTO reading_progress (id, verse_ref, updated_at)
+     VALUES (1, ?, CURRENT_TIMESTAMP)
+     ON CONFLICT(id) DO UPDATE SET
+       verse_ref = excluded.verse_ref,
+       updated_at = CURRENT_TIMESTAMP`,
+    reference,
+  );
 }
