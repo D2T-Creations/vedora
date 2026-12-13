@@ -36,6 +36,7 @@
 - [ ] Publish reviewed privacy policy and terms; pre-release drafts now exist in `docs/PRIVACY_POLICY_DRAFT.md` and `docs/TERMS_OF_USE_DRAFT.md`.
 - [ ] Document a public content correction process.
 - [x] Define content correction review workflow and add a structured GitHub issue template; a public in-app reporting channel remains future work.
+- [x] Add an in-app About & Sources screen with corpus provenance, rights context, and a direct content-correction report link.
 - [ ] Analytics and crash monitoring with consent/privacy review.
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles.
 - [ ] Verify internal/production EAS builds with the project owner account and credentials.

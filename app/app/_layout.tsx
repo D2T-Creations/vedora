@@ -55,6 +55,7 @@ function RootLayoutNav() {
         <Stack.Screen name="verse-card/[ref]" options={{ headerShown: false }} />
         <Stack.Screen name="daily" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="about" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>

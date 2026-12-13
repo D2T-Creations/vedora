@@ -107,6 +107,9 @@ export default function SettingsScreen() {
           <Text style={styles.noteTitle}>YOUR SPACE, YOUR PACE</Text>
           <Text style={styles.noteText}>Reminders are optional, stored on this device, and can be turned off anytime. Vedora does not send promotional notifications.</Text>
         </View>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/about')} style={styles.aboutLink}>
+          <Text style={styles.aboutLinkText}>ABOUT VEDORA · SOURCES & CORRECTIONS →</Text>
+        </Pressable>
         <Text style={styles.footer}>VEDORA · ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
       </View>
     </SafeAreaView>
@@ -136,5 +139,7 @@ const styles = StyleSheet.create({
   noteCard: { marginTop: 18, padding: 17, borderRadius: 18, backgroundColor: '#151C2B', borderWidth: 1, borderColor: '#29344A' },
   noteTitle: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 1.4 },
   noteText: { color: colors.textSecondary, fontSize: 12, lineHeight: 20, marginTop: 8 },
+  aboutLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  aboutLinkText: { color: colors.antiqueGold, fontSize: 9, letterSpacing: 1, fontWeight: '600' },
   footer: { color: '#56647A', fontSize: 8, letterSpacing: 1.4, textAlign: 'center', marginTop: 34 },
 });

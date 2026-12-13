@@ -54,6 +54,7 @@
 - [x] Add GitHub Actions checks for mobile tests, TypeScript and Android export; add EAS internal APK and production AAB profiles. EAS cloud builds still require owner account setup and credentials.
 - [x] Draft implementation-specific privacy and terms documents; both remain pre-release drafts with operator/contact/legal review placeholders.
 - [x] Define a traceable content correction workflow and structured GitHub issue template; no public in-app reporting channel or response-time commitment exists yet.
+- [x] Add an in-app About & Sources screen with live corpus metadata, source link, cautious translation-rights note, and GitHub correction-report link.
 - [x] Initialized `web/` with `create-next-app` (Next.js 16.5.1, React 19.3.1, TypeScript, Tailwind CSS 4, ESLint, App Router in `src/app/`); lint, typecheck and production build pass, dev server smoke-tested (HTTP 200 on port 3000).
 - [ ] Create Supabase migrations and content import pipeline.
 - [ ] Add tests, linting, EAS configuration and CI.
