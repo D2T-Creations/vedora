@@ -151,6 +151,10 @@ export default function FeedScreen() {
         </Pressable>
       </View>
 
+      <Pressable accessibilityRole="link" onPress={() => router.push('/daily')} style={styles.dailyLink}>
+        <Text style={styles.dailyLinkText}>✦  OPEN TODAY'S VERSE  <Text style={styles.dailyArrow}>→</Text></Text>
+      </Pressable>
+
       <View style={styles.sectionHeading}>
         <View>
           <Text style={styles.sectionKicker}>A MOMENT OF STILLNESS</Text>
@@ -198,6 +202,9 @@ const styles = StyleSheet.create({
   tagline: { color: colors.textSecondary, fontSize: 8, letterSpacing: 2, marginTop: 2 },
   profileButton: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#665338', alignItems: 'center', justifyContent: 'center', backgroundColor: '#171B25' },
   profileInitial: { color: colors.antiqueGold, fontSize: 20 },
+  dailyLink: { marginHorizontal: 24, marginBottom: 17, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#665338', backgroundColor: '#171B25' },
+  dailyLinkText: { color: colors.antiqueGold, fontSize: 9, fontWeight: '600', letterSpacing: 1.3, textAlign: 'center' },
+  dailyArrow: { color: colors.saffron, fontSize: 13 },
   sectionHeading: { paddingHorizontal: 24, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   sectionKicker: { color: colors.saffron, fontSize: 9, letterSpacing: 2, marginBottom: 6 },
   sectionTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: '600', letterSpacing: -0.4 },

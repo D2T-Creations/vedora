@@ -11,8 +11,8 @@ App
  │   ├─ Chapter list
  │   ├─ Chapter verse list
  │   └─ Topic collection
- ├─ Daily
- │   └─ Daily verse detail / reflection
+ ├─ Daily verse
+ │   └─ Today's selected verse → full verse detail / reflection
  ├─ Saved
  │   └─ Verse detail
  └─ Profile / Settings
