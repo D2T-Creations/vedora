@@ -36,7 +36,7 @@ const notoSansDeva = Noto_Sans_Devanagari({
 export const metadata: Metadata = {
   title: "Vedora — One Verse at a Time",
   description:
-    "Read the Bhagavad Gita as a calm, vertical verse-by-verse feed with Vedora. Tap any shloka for plain meaning, Sanskrit words, context, and practical reflection.",
+    "Read the Bhagavad Gita as a calm, vertical verse-by-verse feed with Vedora. Tap any verse for plain meaning, original words, historical context, and daily reflection.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${fraunces.variable} ${inter.variable} ${notoSerifDeva.variable} ${notoSansDeva.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-bg font-sans text-text selection:bg-saffron selection:text-bg">
+      <body className="min-h-full bg-bg font-sans text-ink selection:bg-ink selection:text-bg">
         {children}
       </body>
     </html>

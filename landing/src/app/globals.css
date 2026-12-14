@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #080d19;
-  --color-surface: #111a2b;
-  --color-elevated: #19243a;
-  --color-sunken: #0b1220;
-  --color-saffron: #e9a23b;
-  --color-gold: #d4af70;
-  --color-gold-dim: #665338;
-  --color-cream: #f5e8d0;
-  --color-text: #ffffff;
-  --color-muted: #a9b2c3;
-  --color-faint: #718099;
-  --color-border: #263149;
-  --color-border-soft: #29344a;
-  --color-success: #65b891;
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-elevated: #efece4;
+  --color-sunken: #ebe7de;
+  --color-ink: #141413;
+  --color-muted: #5c5a55;
+  --color-faint: #8a867e;
+  --color-accent: #181817;
+  --color-accent-hover: #2d2c2a;
+  --color-warm: #b45309;
+  --color-warm-soft: #fef3c7;
+  --color-border: #e3dfd5;
+  --color-border-soft: #ece8df;
+  --color-success: #15803d;
 
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -22,25 +22,69 @@
   --font-hindi: var(--font-noto-sans-deva), "Noto Sans Devanagari", sans-serif;
 }
 
+@keyframes verseEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes studyUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+.animate-verse-enter {
+  animation: verseEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-study-unfold {
+  animation: studyUnfold 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-pulse {
+  animation: badgePulse 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #080d19;
-    color: #ffffff;
+    background-color: #f6f4ef;
+    color: #141413;
   }
 
   body {
-    @apply bg-bg font-sans text-text antialiased;
+    @apply bg-bg font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: #e9a23b;
-    color: #080d19;
+    background: #141413;
+    color: #f6f4ef;
   }
 
   :focus-visible {
-    outline: 2px solid #d4af70;
+    outline: 2px solid #141413;
     outline-offset: 2px;
   }
 

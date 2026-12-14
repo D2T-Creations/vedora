@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vedora landing page
 
-## Getting Started
+Static Next.js export deployed to Cloudflare Pages. This project is intentionally separate from the Expo app in `../app`.
 
-First, run the development server:
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Production build
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js writes the static site to `out/` (ignored by Git). No Next.js server or Pages Functions are required.
 
-## Learn More
+## Cloudflare Pages setup
 
-To learn more about Next.js, take a look at the following resources:
+Create a Pages project from the GitHub repository and use these settings:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Setting | Value |
+| --- | --- |
+| Framework preset | Next.js (Static HTML Export) |
+| Production branch | `main` |
+| Root directory | `landing` |
+| Build command | `pnpm build` |
+| Build output directory | `out` |
+| Node.js | `22.23.4` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The root directory must be `landing`, not the repository root. This keeps the Expo app out of the Pages build. No environment variables are currently required.
 
-## Deploy on Vercel
+After the first deployment, add the desired custom domain under the Pages project's **Custom domains** settings. Cloudflare will guide the DNS setup.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `next.config.ts` uses `output: "export"` and `images.unoptimized`, which are required for this static hosting setup.
+- Avoid adding server-only Next.js features (API routes, middleware, server actions, or runtime-dependent routes) unless the hosting architecture is changed.
+- Every production update is deployed from the configured Git branch after the commit is pushed.

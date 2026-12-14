@@ -1,7 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, Bookmark, Check, Heart, Share2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Bookmark,
+  BookOpen,
+  Check,
+  ChevronDown,
+  Heart,
+  Search,
+  Share2,
+  Sparkles,
+} from "lucide-react";
+
+const PLAY_STORE_URL = "https://play.google.com/store";
+const LANDING_VIDEO_URL =
+  "https://res.cloudinary.com/dvw8cgfo/video/upload/v1797272060/landing-video.mp4";
 
 interface SampleVerse {
   id: string;
@@ -11,6 +26,7 @@ interface SampleVerse {
   meaning: string;
   hindi: string;
   keyTerm: string;
+  historicalContext: string;
   note: string;
   reflection: string;
 }
@@ -26,6 +42,8 @@ const VERSES: SampleVerse[] = [
       "Your right is to the work itself, never to its fruits. Do not act for rewards alone, and do not cling to inaction.",
     hindi: "तेरा कर्म करने में ही अधिकार है, उसके फलों में कभी नहीं।",
     keyTerm: "कर्मणि (Karmani) — focused action without outcome obsession",
+    historicalContext:
+      "Spoken on the Kurukshetra field as Arjuna hesitates before an uncertain outcome, reframing duty around steady execution rather than clinging to results.",
     note: "Spoken when overwhelm or outcome anxiety stalls steady work.",
     reflection: "Give one task twenty minutes of undivided attention today.",
   },
@@ -39,6 +57,8 @@ const VERSES: SampleVerse[] = [
       "Lift yourself up through your own effort; do not weigh yourself down. The self is its own friend or adversary.",
     hindi: "अपने द्वारा अपना उद्धार करो, अपने आप को नीचे न गिराओ।",
     keyTerm: "बन्धुः (Bandhuh) — steady inner ally",
+    historicalContext:
+      "Appears in the chapter on meditation and inner steadiness, treating self-discipline as internal alignment rather than external force.",
     note: "Discipline works best as steady care rather than harsh self-criticism.",
     reflection: "Replace self-judgment on a stalled task with one concrete step.",
   },
@@ -52,53 +72,126 @@ const VERSES: SampleVerse[] = [
       "Contacts with the senses bring heat and cold, pleasure and pain. They come and go and pass away; endure them steadily.",
     hindi: "सर्दी-गर्मी और सुख-दुख देने वाले विषय क्षणिक हैं; उन्हें सहन करो।",
     keyTerm: "तितिक्षस्व (Titikshasva) — steady endurance without reaction",
+    historicalContext:
+      "Introduces titiksha—steadfast endurance—comparing fleeting sensory shifts to seasonal heat and cold.",
     note: "Passing moods and external pressures shift like seasons; they are states, not permanent identity.",
     reflection: "Pause for two breaths before reacting to a sudden mood today.",
   },
 ];
 
-const FEATURES = [
+const CAPABILITIES = [
   {
-    title: "One verse per screen",
-    body: "Step vertically through verses in a calm feed without dense commentary walls.",
+    icon: BookOpen,
+    title: "Scroll the feed",
+    body: "Step vertically through verses one screen at a time instead of facing long chapter walls.",
   },
   {
-    title: "Study on demand",
-    body: "Open plain meaning, key Sanskrit terms, context, and reflection only when you tap.",
+    icon: Sparkles,
+    title: "Tap any verse to study",
+    body: "Open plain meaning, original terms, historical context, and reflection only when you want them.",
   },
   {
-    title: "Short daily rhythm",
-    body: "Spend two unhurried minutes reading a few verses and carry one idea forward.",
+    icon: Search,
+    title: "Search and follow a plan",
+    body: "Look up a verse in seconds or move through a short daily reading rhythm without losing your place.",
   },
 ];
 
-const QUESTIONS = [
+const ANSWERS = [
   {
-    q: "How is Vedora different from a standard Gita reader?",
-    a: "Standard readers open to long chapters or full commentaries. Vedora isolates one shloka at a time and keeps deeper study one tap away.",
+    q: "Is it free to start?",
+    a: "Yes. Scrolling verses, switching translations, and trying the study view are free to explore, with optional deeper study tools when you want them.",
   },
   {
-    q: "What if I only have a couple of minutes?",
-    a: "The feed is paced for brief, quiet visits—read a single verse, check its note, and move on.",
+    q: "How is it different from a standard reader?",
+    a: "Most readers open to a full chapter or dense commentary. This feed isolates one verse at a time and keeps deeper study right underneath it.",
   },
   {
-    q: "Do I have to read chapters straight through?",
-    a: "No. You can step verse by verse through the feed or expand a verse's context whenever you want anchor points.",
+    q: "What if I only have two minutes?",
+    a: "That is the intended pace. Read one verse, tap to see what it means in plain words, and carry one small reflection into your day.",
+  },
+  {
+    q: "Does explanations replace the original text?",
+    a: "No. Study notes sit below or behind a tap so the verse itself stays primary and readable.",
   },
 ];
+
+function PlayStoreBadge({
+  href = PLAY_STORE_URL,
+  size = "md",
+}: {
+  href?: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const paddingClass =
+    size === "sm"
+      ? "px-3.5 py-2 text-xs"
+      : size === "lg"
+        ? "px-6 py-3.5 text-sm"
+        : "px-5 py-2.5 text-sm";
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Get it on Google Play"
+      className={`inline-flex items-center gap-2.5 rounded-full bg-accent font-medium text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover active:translate-y-0 ${paddingClass}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 fill-current"
+      >
+        <path d="M3.61 1.814L13.793 12 3.61 22.186a1.96 1.96 0 0 1-.44-1.258V3.072c0-.484.175-.927.44-1.258zm10.89 10.893l2.688 2.688-11.61 6.625 8.922-9.313zm3.553-2.025l2.337 1.334c.743.424.743 1.544 0 1.968l-2.337 1.334-2.967-2.967 2.967-1.669zM5.578 1.977l11.61 6.625-2.688 2.688-8.922-9.313z" />
+      </svg>
+      <span>Get on Google Play</span>
+    </a>
+  );
+}
+
+function HeroVideoShowcase() {
+  return (
+    <div className="flex w-full items-center justify-center">
+      <video
+        src={LANDING_VIDEO_URL}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        aria-label="Vedora verse feed preview video"
+        className="max-h-[540px] w-auto max-w-full rounded-[2.25rem] border border-border object-contain shadow-xs"
+      />
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const [index, setIndex] = useState(0);
-  const [studyOpen, setStudyOpen] = useState(false);
+  const [transitionKey, setTransitionKey] = useState(0);
+  const [studyOpen, setStudyOpen] = useState(true);
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const [pulseAction, setPulseAction] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const verse = VERSES[index] ?? VERSES[0];
 
   const move = (delta: number) => {
     setIndex((prev) => (prev + delta + VERSES.length) % VERSES.length);
-    setStudyOpen(false);
+    setTransitionKey((k) => k + 1);
+  };
+
+  const triggerPulse = (key: string) => {
+    setPulseAction(null);
+    window.requestAnimationFrame(() => {
+      setPulseAction(key);
+      window.setTimeout(() => {
+        setPulseAction((curr) => (curr === key ? null : curr));
+      }, 300);
+    });
   };
 
   const copyVerse = async (item: SampleVerse) => {
@@ -110,6 +203,7 @@ export default function LandingPage() {
     } catch {
       // Ignore clipboard permission errors in restricted browsers
     }
+    triggerPulse(`copy-${item.id}`);
     setCopiedId(item.id);
     window.setTimeout(() => {
       setCopiedId((curr) => (curr === item.id ? null : curr));
@@ -117,84 +211,87 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <a href="#" className="font-display text-lg font-medium tracking-tight text-cream">
+    <div className="min-h-screen bg-bg text-ink">
+      {/* Sticky Top Navigation */}
+      <header className="sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <a href="#" className="font-display text-xl font-medium tracking-tight text-ink">
             Vedora
           </a>
 
-          <nav aria-label="Primary" className="flex items-center gap-6 text-sm text-muted">
-            <a href="#features" className="hover:text-text">
-              Features
+          <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-muted md:flex">
+            <a href="#what-you-get" className="transition-colors hover:text-ink">
+              What you get
             </a>
-            <a href="#questions" className="hover:text-text">
+            <a href="#same-scroll" className="transition-colors hover:text-ink">
+              Why a feed
+            </a>
+            <a href="#questions" className="transition-colors hover:text-ink">
               Questions
             </a>
-            <a
-              href="#reader"
-              className="rounded-md bg-saffron px-3.5 py-1.5 font-medium text-bg hover:bg-gold"
-            >
-              Read
-            </a>
           </nav>
+
+          <PlayStoreBadge size="sm" />
         </div>
       </header>
 
       <main>
-        <section
-          id="reader"
-          className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24"
-        >
-          <div className="lg:col-span-6">
-            <p className="text-xs font-medium uppercase tracking-widest text-gold">
-              Vedora · Bhagavad Gita Feed
+        {/* Hero Band: Left Editorial Intro + Right Video Showcase */}
+        <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-12 lg:pt-24 lg:pb-28">
+          <div className="text-center lg:col-span-7 lg:text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+              Calm Verse Feed
             </p>
 
-            <h1 className="mt-4 font-display text-4xl font-normal leading-[1.12] tracking-tight text-text sm:text-5xl">
-              One verse at a time, in a quiet feed.
+            <h1 className="mt-4 font-display text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-6xl">
+              Turn your restless scroll into two quiet minutes.
             </h1>
 
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-              Read shlokas vertically without noise. Tap any verse when you want
-              plain meaning, key Sanskrit words, and a short reflection.
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+              Read one verse at a time in a vertical feed. Tap any verse to see
+              plain meaning, original terms, historical context, and a daily reflection.
             </p>
 
-            <div className="mt-8 flex items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <PlayStoreBadge size="lg" />
               <a
-                href="#features"
-                className="rounded-md bg-saffron px-5 py-2.5 text-sm font-medium text-bg hover:bg-gold"
+                href="#feed-preview"
+                className="rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-elevated active:translate-y-0"
               >
-                How it works
+                Preview a verse
               </a>
-              <button
-                type="button"
-                onClick={() => move(1)}
-                className="rounded-md border border-border bg-surface px-4 py-2.5 text-sm text-cream hover:border-gold-dim"
-              >
-                Next verse
-              </button>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="border border-border bg-surface p-6">
+          <div className="lg:col-span-5">
+            <HeroVideoShowcase />
+          </div>
+        </section>
+
+        {/* Interactive Feed Preview Stage */}
+        <section id="feed-preview" className="border-t border-border py-16 lg:py-20">
+          <div className="mx-auto max-w-xl px-6">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-xs transition-shadow duration-300 hover:shadow-md sm:p-7">
               <div className="flex items-center justify-between border-b border-border-soft pb-4">
-                <div className="text-xs">
-                  <span className="font-medium text-gold">Gita {verse.ref}</span>
-                  <span className="mx-2 text-faint">·</span>
+                <div
+                  key={`meta-${verse.id}-${transitionKey}`}
+                  className="animate-verse-enter flex items-center gap-2 text-xs"
+                >
+                  <span className="rounded-full bg-warm-soft px-2.5 py-1 font-medium text-warm">
+                    Gita {verse.ref}
+                  </span>
                   <span className="text-muted">{verse.chapter}</span>
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <span className="mr-2 text-xs tabular-nums text-faint">
-                    {index + 1}/{VERSES.length}
+                <div className="flex items-center gap-1.5">
+                  <span className="mr-1.5 text-xs tabular-nums text-faint">
+                    {index + 1} / {VERSES.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => move(-1)}
                     aria-label="Previous verse"
-                    className="flex h-8 w-8 items-center justify-center border border-border bg-sunken text-cream hover:border-gold-dim"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -202,81 +299,101 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => move(1)}
                     aria-label="Next verse"
-                    className="flex h-8 w-8 items-center justify-center border border-border bg-sunken text-cream hover:border-gold-dim"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="mt-5">
+              <div key={`body-${verse.id}-${transitionKey}`} className="animate-verse-enter pt-6">
                 <p
                   lang="sa"
-                  className="whitespace-pre-line font-deva text-lg leading-loose text-cream"
+                  className="whitespace-pre-line font-deva text-lg leading-loose text-ink sm:text-xl"
                 >
                   {verse.sanskrit}
                 </p>
 
-                <p className="mt-4 text-sm leading-relaxed text-text">
+                <p className="mt-4 font-display text-lg leading-snug text-ink sm:text-xl">
                   {verse.meaning}
                 </p>
 
                 <p
                   lang="hi"
-                  className="mt-3 border-t border-border-soft pt-3 font-hindi text-xs leading-relaxed text-muted"
+                  className="mt-3 font-hindi text-xs leading-relaxed text-muted"
                 >
                   {verse.hindi}
                 </p>
               </div>
 
               {studyOpen && (
-                <div className="mt-5 space-y-2.5 border-t border-border pt-4 text-xs leading-relaxed">
-                  <p className="font-medium text-gold">{verse.keyTerm}</p>
-                  <p className="text-muted">{verse.note}</p>
-                  <p className="text-cream">Reflection: {verse.reflection}</p>
+                <div
+                  key={`study-${verse.id}-${studyOpen ? "open" : "closed"}`}
+                  className="animate-study-unfold mt-6 space-y-3 rounded-2xl border border-warm/20 bg-bg p-4 text-xs leading-relaxed transition-colors sm:text-sm"
+                >
+                  <p className="font-medium text-warm">{verse.keyTerm}</p>
+                  <p className="text-muted">{verse.historicalContext}</p>
+                  <p className="border-t border-border-soft pt-3 font-medium text-ink">
+                    Today: {verse.reflection}
+                  </p>
                 </div>
               )}
 
-              <div className="mt-6 flex items-center justify-between border-t border-border-soft pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4">
                 <button
                   type="button"
                   onClick={() => setStudyOpen((prev) => !prev)}
-                  className="text-xs font-medium text-saffron underline-offset-4 hover:underline"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-elevated"
                 >
-                  {studyOpen ? "Hide study note" : "Open study note"}
+                  <span>{studyOpen ? "Hide verse study" : "Tap verse to study"}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-muted transition-transform duration-200 ${
+                      studyOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setLiked((prev) => ({ ...prev, [verse.id]: !prev[verse.id] }))}
+                    onClick={() => {
+                      setLiked((prev) => ({ ...prev, [verse.id]: !prev[verse.id] }));
+                      triggerPulse(`like-${verse.id}`);
+                    }}
                     aria-label="Like verse"
                     aria-pressed={Boolean(liked[verse.id])}
-                    className={`flex h-8 w-8 items-center justify-center border ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 ${
+                      pulseAction === `like-${verse.id}` ? "animate-badge-pulse" : ""
+                    } ${
                       liked[verse.id]
-                        ? "border-saffron bg-saffron/15 text-saffron"
-                        : "border-border bg-sunken text-muted hover:text-text"
+                        ? "border-warm bg-warm-soft text-warm"
+                        : "border-border bg-bg text-muted hover:text-ink"
                     }`}
                   >
                     <Heart
-                      className="h-3.5 w-3.5"
+                      className="h-3.5 w-3.5 transition-transform duration-150"
                       fill={liked[verse.id] ? "currentColor" : "none"}
                     />
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setSaved((prev) => ({ ...prev, [verse.id]: !prev[verse.id] }))}
-                    aria-label="Bookmark verse"
+                    onClick={() => {
+                      setSaved((prev) => ({ ...prev, [verse.id]: !prev[verse.id] }));
+                      triggerPulse(`save-${verse.id}`);
+                    }}
+                    aria-label="Save verse"
                     aria-pressed={Boolean(saved[verse.id])}
-                    className={`flex h-8 w-8 items-center justify-center border ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 ${
+                      pulseAction === `save-${verse.id}` ? "animate-badge-pulse" : ""
+                    } ${
                       saved[verse.id]
-                        ? "border-gold bg-gold/15 text-gold"
-                        : "border-border bg-sunken text-muted hover:text-text"
+                        ? "border-ink bg-ink text-bg"
+                        : "border-border bg-bg text-muted hover:text-ink"
                     }`}
                   >
                     <Bookmark
-                      className="h-3.5 w-3.5"
+                      className="h-3.5 w-3.5 transition-transform duration-150"
                       fill={saved[verse.id] ? "currentColor" : "none"}
                     />
                   </button>
@@ -285,7 +402,9 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => copyVerse(verse)}
                     aria-label="Copy verse"
-                    className="flex h-8 items-center gap-1.5 border border-border bg-sunken px-2.5 text-xs text-muted hover:text-text"
+                    className={`flex h-8 items-center gap-1.5 rounded-full border border-border bg-bg px-3 text-xs font-medium text-muted transition-all duration-150 hover:text-ink active:scale-95 ${
+                      pulseAction === `copy-${verse.id}` ? "animate-badge-pulse" : ""
+                    }`}
                   >
                     {copiedId === verse.id ? (
                       <>
@@ -305,51 +424,146 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="features" className="border-t border-border py-16">
-          <div className="mx-auto max-w-5xl px-6">
-            <h2 className="font-display text-2xl font-normal text-cream sm:text-3xl">
-              Designed for calm reading
-            </h2>
+        {/* What You Get Band */}
+        <section id="what-you-get" className="border-t border-border bg-surface py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+                What You Get
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+                Everything needed to read and understand.
+              </h2>
+            </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-8 border-t border-border-soft pt-8 md:grid-cols-3">
-              {FEATURES.map((item) => (
-                <div key={item.title}>
-                  <h3 className="text-sm font-semibold text-text">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {item.body}
-                  </p>
+            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {CAPABILITIES.map(({ icon: Icon, title, body }) => (
+                <div
+                  key={title}
+                  className="group rounded-2xl border border-border bg-bg p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink/20"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-transform duration-200 group-hover:scale-105">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="questions" className="border-t border-border py-16">
-          <div className="mx-auto max-w-5xl px-6">
-            <h2 className="font-display text-2xl font-normal text-cream sm:text-3xl">
-              Questions
+        {/* Same Scroll, Better Feed Contrast Band */}
+        <section id="same-scroll" className="border-t border-border py-20 lg:py-24">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+                Same Scroll · Better Feed
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-normal leading-tight tracking-tight text-ink sm:text-4xl">
+                You already know how to scroll. Point your thumb at something calm.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+                Instead of opening a dense wall of text or losing an hour to short-form
+                noise, each swipe brings up a single verse with optional context right below.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+              <div className="rounded-2xl border border-border bg-surface p-5 transition-transform duration-200 hover:-translate-y-0.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-faint">
+                  Typical feed
+                </p>
+                <p className="mt-3 font-display text-lg text-ink">
+                  Endless clips you forget tomorrow.
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Built for rapid dopamine spikes and constant interruption.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-ink bg-ink p-5 text-bg transition-transform duration-200 hover:-translate-y-0.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-bg/70">
+                  Verse feed
+                </p>
+                <p className="mt-3 font-display text-lg text-bg">
+                  Two quiet minutes that stay with you.
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-bg/80">
+                  One verse per screen, with study notes whenever you tap.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Questions Answered Band */}
+        <section id="questions" className="border-t border-border bg-surface py-20 lg:py-24">
+          <div className="mx-auto max-w-3xl px-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+              Questions, Answered
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+              Before you dive in.
             </h2>
 
-            <dl className="mt-8 divide-y divide-border-soft border-t border-b border-border-soft">
-              {QUESTIONS.map((item) => (
-                <div key={item.q} className="grid grid-cols-1 gap-2 py-6 md:grid-cols-12 md:gap-8">
-                  <dt className="text-sm font-medium text-cream md:col-span-5">
-                    {item.q}
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-muted md:col-span-7">
-                    {item.a}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-10 divide-y divide-border border-t border-b border-border">
+              {ANSWERS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q} className="py-5">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-4 text-left text-sm font-medium text-ink sm:text-base"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="animate-study-unfold mt-3 pr-8 text-sm leading-relaxed text-muted">
+                        {item.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom Closing CTA */}
+        <section className="border-t border-border py-20 text-center">
+          <div className="mx-auto max-w-xl px-6">
+            <h2 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+              Your next scroll could be steady and quiet.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              Get Vedora on Google Play to read verse by verse with study notes on tap.
+            </p>
+            <div className="mt-7 flex justify-center">
+              <PlayStoreBadge size="lg" />
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 text-xs text-faint">
-          <span className="font-display text-sm text-cream">Vedora</span>
-          <span>Verse-by-verse Bhagavad Gita feed</span>
+      <footer className="border-t border-border bg-bg py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-muted sm:flex-row">
+          <span className="font-display text-base text-ink">Vedora</span>
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline-offset-4 hover:underline"
+          >
+            Get on Google Play
+          </a>
         </div>
       </footer>
     </div>
