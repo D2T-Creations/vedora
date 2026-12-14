@@ -21,18 +21,11 @@ jobs:
       run:
         working-directory: app
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-        working-directory: .
-
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.ref || 'main' }}
-
-      - name: Verify checkout object format
-        run: test "$(git rev-parse --show-object-format)" = "sha256"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
