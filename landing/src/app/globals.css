@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #080d19;
+  --color-surface: #111a2b;
+  --color-elevated: #19243a;
+  --color-sunken: #0b1220;
+  --color-saffron: #e9a23b;
+  --color-gold: #d4af70;
+  --color-gold-dim: #665338;
+  --color-cream: #f5e8d0;
+  --color-text: #ffffff;
+  --color-muted: #a9b2c3;
+  --color-faint: #718099;
+  --color-border: #263149;
+  --color-border-soft: #29344a;
+  --color-success: #65b891;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-deva: var(--font-noto-serif-deva), "Noto Serif Devanagari", serif;
+  --font-hindi: var(--font-noto-sans-deva), "Noto Sans Devanagari", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #080d19;
+    color: #ffffff;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #e9a23b;
+    color: #080d19;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d4af70;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
