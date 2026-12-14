@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const repository = await readFile(new URL('../src/repositories/bookmark.repository.ts', import.meta.url), 'utf8');
 const screen = await readFile(new URL('../app/chapter/[chapter].tsx', import.meta.url), 'utf8');
 const feed = await readFile(new URL('../app/(tabs)/index.tsx', import.meta.url), 'utf8');
+const me = await readFile(new URL('../app/(tabs)/me.tsx', import.meta.url), 'utf8');
 
 test('chapter resume query is parameterized, bounded to valid chapters and unique by verse', () => {
   assert.match(repository, /getReadVerseRefsForChapter\(chapter: number\)/);
@@ -13,11 +14,20 @@ test('chapter resume query is parameterized, bounded to valid chapters and uniqu
   assert.match(repository, /`\$\{chapter\}\.%`/);
 });
 
-test('home feed exposes a one-tap resume action for the last-read verse', () => {
-  assert.match(feed, /setResumeReference\(reference \?\? null\)/);
-  assert.match(feed, /PICK UP WHERE YOU LEFT OFF/);
-  assert.match(feed, /accessibilityLabel=\{`Continue reading at Bhagavad Gita/);
-  assert.match(feed, /listRef\.current\?\.scrollToIndex\(\{ index: resumeIndex, animated: true \}\)/);
+test('Today feed stays focused on reels while recording reading progress', () => {
+  assert.match(feed, /FlatList/);
+  assert.match(feed, /pagingEnabled/);
+  assert.match(feed, /recordReadVerse\(reference, toLocalDateKey\(\)\)/);
+  assert.doesNotMatch(feed, /OPEN TODAY'S VERSE|PICK UP WHERE YOU LEFT OFF|DAY STREAK/);
+});
+
+test('Me tab owns the resume action and personal reading destinations', () => {
+  assert.match(me, /PICK UP WHERE YOU LEFT OFF/);
+  assert.match(me, /getLastReadVerseRef/);
+  assert.match(me, /\/saved/);
+  assert.match(me, /\/daily/);
+  assert.match(me, /\/insights/);
+  assert.match(me, /\/settings/);
 });
 
 test('chapter screen shows progress, marks explored verses and resumes at the first unread verse', () => {

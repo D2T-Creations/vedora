@@ -4,7 +4,6 @@ import {
   FlatList,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -13,28 +12,23 @@ import {
   type NativeSyntheticEvent,
   type ListRenderItem,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Bookmark, Heart, MessageCircle, Send } from 'lucide-react-native';
 
-import { getAllVerses, getGitaChapters, getVerseByReference } from '@/src/repositories/gita.repository';
-import { getDailyReadingGoal, getLastReadVerseRef, getReadingActivityDates, getSavedVerseRefs, getTodayReadVerseCount, recordReadVerse, saveDailyReadingGoal, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
+import { getAllVerses } from '@/src/repositories/gita.repository';
+import { getLastReadVerseRef, getSavedVerseRefs, recordReadVerse, saveLastReadVerseRef, toggleSavedVerse } from '@/src/repositories/bookmark.repository';
 import { colors } from '@/src/theme/colors';
 import type { Verse } from '@/src/types/verse';
-import { calculateReadingStats, toLocalDateKey } from '@/src/utils/reading-stats';
+import { toLocalDateKey } from '@/src/utils/reading-stats';
 
 export default function FeedScreen() {
   const verses = useMemo(() => getAllVerses(), []);
-  const chapters = useMemo(() => getGitaChapters(), []);
-  const chaptersByNumber = useMemo(() => new Map(chapters.map((chapter) => [chapter.n, chapter])), [chapters]);
   const [saved, setSaved] = useState<Set<string>>(() => new Set());
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [resumeReference, setResumeReference] = useState<string | null>(null);
-  const [progressLoaded, setProgressLoaded] = useState(false);
-  const [readingStats, setReadingStats] = useState({ todayCount: 0, currentStreak: 0, bestStreak: 0, totalReadingDays: 0 });
-  const [dailyGoal, setDailyGoal] = useState(1);
+  const [resumeIndex, setResumeIndex] = useState(0);
+  const [resumeLoaded, setResumeLoaded] = useState(false);
   const listRef = useRef<FlatList<Verse>>(null);
   const [feedHeight, setFeedHeight] = useState(0);
   const [language, setLanguage] = useState<'english' | 'hindi'>('english');
-  const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
 
   useEffect(() => {
@@ -47,55 +41,27 @@ export default function FeedScreen() {
     return () => { active = false; };
   }, []);
 
-  const refreshReadingStats = useCallback(async () => {
-    const today = toLocalDateKey();
-    const [activityDates, todayCount, goal] = await Promise.all([
-      getReadingActivityDates(),
-      getTodayReadVerseCount(today),
-      getDailyReadingGoal(),
-    ]);
-    setReadingStats(calculateReadingStats(activityDates, today, todayCount));
-    setDailyGoal(goal);
-  }, []);
-
-  useEffect(() => {
-    void refreshReadingStats().catch((error: unknown) => console.error('Could not load reading stats:', error));
-  }, [refreshReadingStats]);
-
   useFocusEffect(useCallback(() => {
     let active = true;
-    setProgressLoaded(false);
+    setResumeLoaded(false);
     getLastReadVerseRef()
       .then((reference) => {
         if (!active) return;
-        const index = reference ? verses.findIndex((verse) => verse.ref === reference) : -1;
-        if (index >= 0) {
-          setActiveIndex(index);
-          setResumeReference(reference ?? null);
-        } else {
-          setActiveIndex(0);
-          setResumeReference(null);
-        }
-        setProgressLoaded(true);
+        const index = reference ? verses.findIndex((verse) => verse.ref === reference) : 0;
+        setResumeIndex(index >= 0 ? index : 0);
+        setResumeLoaded(true);
       })
       .catch((error: unknown) => {
-        console.error('Could not load reading progress:', error);
-        if (active) setProgressLoaded(true);
+        console.error('Could not restore reading position:', error);
+        if (active) setResumeLoaded(true);
       });
     return () => { active = false; };
   }, [verses]));
 
   useEffect(() => {
-    if (!progressLoaded || !feedHeight || activeIndex === 0) return;
-    listRef.current?.scrollToIndex({ index: activeIndex, animated: false });
-  }, [activeIndex, feedHeight, progressLoaded]);
-
-  useEffect(() => {
-    if (!progressLoaded || !feedHeight || !verses[activeIndex]) return;
-    void recordReadVerse(verses[activeIndex].ref, toLocalDateKey())
-      .then(refreshReadingStats)
-      .catch((error: unknown) => console.error('Could not record current reading activity:', error));
-  }, [activeIndex, feedHeight, progressLoaded, refreshReadingStats, verses]);
+    if (!resumeLoaded || !feedHeight || resumeIndex === 0) return;
+    listRef.current?.scrollToIndex({ index: resumeIndex, animated: false });
+  }, [feedHeight, resumeIndex, resumeLoaded]);
 
   const handleToggleSaved = useCallback(async (ref: string) => {
     try {
@@ -114,29 +80,10 @@ export default function FeedScreen() {
   const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!feedHeight) return;
     const index = Math.min(verses.length - 1, Math.round(event.nativeEvent.contentOffset.y / feedHeight));
-    setActiveIndex(index);
-    setResumeReference(verses[index].ref);
-    void saveLastReadVerseRef(verses[index].ref).catch((error: unknown) => {
-      console.error('Could not save reading progress:', error);
-    });
+    const reference = verses[index].ref;
+    void Promise.all([saveLastReadVerseRef(reference), recordReadVerse(reference, toLocalDateKey())])
+      .catch((error: unknown) => console.error('Could not save reading progress:', error));
   }, [feedHeight, verses]);
-
-  const resumeVerse = resumeReference ? getVerseByReference(resumeReference) : undefined;
-  const resumeIndex = resumeReference ? verses.findIndex((verse) => verse.ref === resumeReference) : -1;
-  const resumeReading = useCallback(() => {
-    if (resumeIndex < 0) return;
-    listRef.current?.scrollToIndex({ index: resumeIndex, animated: true });
-  }, [resumeIndex]);
-
-  const changeDailyGoal = useCallback(async (nextGoal: number) => {
-    const next = Math.min(10, Math.max(1, nextGoal));
-    setDailyGoal(next);
-    try {
-      await saveDailyReadingGoal(next);
-    } catch (error) {
-      console.error('Could not save daily reading goal:', error);
-    }
-  }, []);
 
   const getFeedItemLayout = useCallback((_: ArrayLike<Verse> | null | undefined, index: number) => ({
     length: feedHeight,
@@ -145,7 +92,6 @@ export default function FeedScreen() {
   }), [feedHeight]);
 
   const renderVerse: ListRenderItem<Verse> = useCallback(({ item, index }) => {
-    const chapter = chaptersByNumber.get(item.chapter);
     const isSaved = saved.has(item.ref);
 
     return (
@@ -166,7 +112,7 @@ export default function FeedScreen() {
             bounces={false}
             showsVerticalScrollIndicator
           >
-            <Text style={styles.chapterLabel}>CHAPTER {item.chapter} · {chapter?.english ?? 'The Gita'}</Text>
+            <Text style={styles.chapterLabel}>CHAPTER {item.chapter}</Text>
             <Pressable onPress={() => router.push(`/verse/${item.ref}`)} accessibilityRole="link">
               <Text style={styles.reference}>VERSE {item.ref} · VIEW DETAILS</Text>
             </Pressable>
@@ -179,6 +125,31 @@ export default function FeedScreen() {
             </View>
           </ScrollView>
 
+          <View style={styles.actionRail}>
+            <View style={styles.actionItem}>
+              <Heart color="#FFFFFF" size={29} strokeWidth={1.8} />
+              <Text style={styles.actionLabel}>Like</Text>
+            </View>
+            <View style={styles.actionItem}>
+              <MessageCircle color="#FFFFFF" size={28} strokeWidth={1.8} />
+              <Text style={styles.actionLabel}>Comment</Text>
+            </View>
+            <View style={styles.actionItem}>
+              <Send color="#FFFFFF" size={27} strokeWidth={1.8} />
+              <Text style={styles.actionLabel}>Share</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isSaved ? `Remove verse ${item.ref} from saved verses` : `Save verse ${item.ref}`}
+              accessibilityState={{ selected: isSaved }}
+              onPress={() => void handleToggleSaved(item.ref)}
+              style={({ pressed }) => [styles.actionItem, pressed && styles.pressed]}
+            >
+              <Bookmark color={isSaved ? colors.saffron : '#FFFFFF'} fill={isSaved ? colors.saffron : 'transparent'} size={27} strokeWidth={1.8} />
+              <Text style={styles.actionLabel}>{isSaved ? 'Saved' : 'Save'}</Text>
+            </Pressable>
+          </View>
+
           <View style={styles.cardBottom}>
             <View style={styles.languageSwitch}>
               <Pressable accessibilityRole="radio" accessibilityLabel="English translation" accessibilityState={{ selected: language === 'english' }} onPress={() => setLanguage('english')} style={[styles.languageOption, language === 'english' && styles.languageActive]}>
@@ -188,79 +159,16 @@ export default function FeedScreen() {
                 <Text style={[styles.languageText, language === 'hindi' && styles.languageTextActive]}>हि</Text>
               </Pressable>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={isSaved ? `Remove verse ${item.ref} from saved verses` : `Save verse ${item.ref}`}
-              onPress={() => void handleToggleSaved(item.ref)}
-              style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
-            >
-              <Text style={[styles.saveIcon, isSaved && styles.savedIcon]}>{isSaved ? '◆' : '◇'}</Text>
-              <Text style={styles.saveText}>{isSaved ? 'SAVED' : 'SAVE VERSE'}</Text>
-            </Pressable>
           </View>
         </View>
       </View>
     );
-  }, [chaptersByNumber, feedHeight, handleToggleSaved, height, language, saved]);
+  }, [feedHeight, handleToggleSaved, height, language, saved]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <StatusBar barStyle="light-content" />
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.brand}>vedora<Text style={styles.brandDot}>.</Text></Text>
-          <Text style={styles.tagline}>ANCIENT WISDOM. EVERYDAY CLARITY.</Text>
-        </View>
-        <Pressable accessibilityRole="link" accessibilityLabel="Reading settings" onPress={() => router.push('/settings')} style={styles.profileButton}>
-          <Text style={styles.profileInitial}>ॐ</Text>
-        </Pressable>
-      </View>
-
-      <Pressable accessibilityRole="link" onPress={() => router.push('/daily')} style={styles.dailyLink}>
-        <Text style={styles.dailyLinkText}>✦  OPEN TODAY'S VERSE  <Text style={styles.dailyArrow}>→</Text></Text>
-      </Pressable>
-
-      {resumeVerse && (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Continue reading at Bhagavad Gita ${resumeVerse.ref}`} onPress={resumeReading} style={styles.resumeLink}>
-          <View style={styles.resumeCopy}>
-            <Text style={styles.resumeKicker}>PICK UP WHERE YOU LEFT OFF</Text>
-            <Text style={styles.resumeTitle}>Chapter {resumeVerse.chapter} · Verse {resumeVerse.ref.split('.')[1]}</Text>
-          </View>
-          <Text style={styles.resumeArrow}>CONTINUE →</Text>
-        </Pressable>
-      )}
-
-      <View style={styles.progressCard}>
-        <View style={styles.streakBlock}>
-          <Text accessibilityLabel={`${readingStats.currentStreak} day current reading streak`} style={styles.streakNumber}>🔥 {readingStats.currentStreak}</Text>
-          <Text style={styles.progressLabel}>DAY STREAK</Text>
-          <Text style={styles.progressMeta}>Best: {readingStats.bestStreak}</Text>
-        </View>
-        <View style={styles.progressDivider} />
-        <View style={styles.goalBlock}>
-          <View style={styles.goalTop}>
-            <Text accessibilityLiveRegion="polite" accessibilityLabel={`${readingStats.todayCount} of ${dailyGoal} verses read today`} style={styles.goalCount}>{readingStats.todayCount}/{dailyGoal}</Text>
-            <Text style={styles.progressLabel}>TODAY</Text>
-          </View>
-          <View style={styles.goalControls}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Decrease daily verse goal" disabled={dailyGoal <= 1} onPress={() => void changeDailyGoal(dailyGoal - 1)} style={styles.goalAdjust}><Text style={styles.goalAdjustText}>−</Text></Pressable>
-            <Text style={styles.goalHint}>VERSE GOAL</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Increase daily verse goal" disabled={dailyGoal >= 10} onPress={() => void changeDailyGoal(dailyGoal + 1)} style={styles.goalAdjust}><Text style={styles.goalAdjustText}>+</Text></Pressable>
-          </View>
-          <View style={styles.goalTrack}><View style={[styles.goalFill, { width: `${Math.min(100, (readingStats.todayCount / dailyGoal) * 100)}%` }]} /></View>
-        </View>
-      </View>
-
-      <View style={styles.sectionHeading}>
-        <View>
-          <Text style={styles.sectionKicker}>A MOMENT OF STILLNESS</Text>
-          <Text style={styles.sectionTitle}>Wisdom, one verse at a time.</Text>
-        </View>
-        <Text style={styles.savedCount}>{saved.size} SAVED</Text>
-      </View>
-
+    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.feed} onLayout={(event) => setFeedHeight(event.nativeEvent.layout.height)}>
-        {feedHeight > 0 && (
+        {feedHeight > 0 && resumeLoaded && (
           <FlatList
             ref={listRef}
             data={verses}
@@ -280,11 +188,6 @@ export default function FeedScreen() {
             }}
           />
         )}
-      </View>
-      <View style={[styles.footerHint, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-        <Text style={styles.footerArrow}>↑</Text>
-        <Text style={styles.footerText}>SWIPE UP TO CONTINUE YOUR READING</Text>
-        <Text style={styles.footerPosition}>{String(activeIndex + 1).padStart(3, '0')}</Text>
       </View>
     </SafeAreaView>
   );
@@ -326,8 +229,8 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: '600', letterSpacing: -0.4 },
   savedCount: { color: colors.textSecondary, fontSize: 9, letterSpacing: 1.2, paddingBottom: 3 },
   feed: { flex: 1 },
-  page: { paddingHorizontal: 16, paddingBottom: 8 },
-  verseCard: { flex: 1, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: '#263149', paddingHorizontal: 22, paddingTop: 22, paddingBottom: 18, justifyContent: 'space-between', overflow: 'hidden' },
+  page: { paddingHorizontal: 20, paddingBottom: 8 },
+  verseCard: { flex: 1, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0, paddingHorizontal: 8, paddingTop: 18, paddingBottom: 16, justifyContent: 'space-between', overflow: 'hidden' },
   cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrowWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.saffron },
@@ -342,19 +245,18 @@ const styles = StyleSheet.create({
   ornamentMark: { color: colors.antiqueGold, fontSize: 12 },
   sanskrit: { color: '#F5E8D0', fontSize: 25, lineHeight: 43, textAlign: 'center', fontWeight: '500' },
   transliteration: { color: '#8994A8', fontSize: 12, lineHeight: 20, textAlign: 'center', marginTop: 18, fontStyle: 'italic' },
-  meaningBlock: { marginTop: 28, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#29344A' },
+  meaningBlock: { marginTop: 28, paddingTop: 20 },
   meaningLabel: { color: colors.saffron, fontSize: 9, letterSpacing: 2, textAlign: 'center', marginBottom: 10 },
   meaning: { color: '#E1E6EF', fontSize: 15, lineHeight: 24, textAlign: 'center' },
-  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
   languageSwitch: { flexDirection: 'row', backgroundColor: '#0B1220', borderRadius: 18, padding: 3 },
   languageOption: { minWidth: 44, minHeight: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   languageActive: { backgroundColor: '#29344A' },
   languageText: { color: '#8390A5', fontSize: 11, fontWeight: '600' },
   languageTextActive: { color: colors.textPrimary },
-  saveButton: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: '#665338' },
-  saveIcon: { color: colors.antiqueGold, fontSize: 16 },
-  savedIcon: { color: colors.saffron },
-  saveText: { color: '#E7D4B5', fontSize: 9, letterSpacing: 1.2, fontWeight: '600' },
+  actionRail: { position: 'absolute', right: 0, bottom: 78, alignItems: 'center', gap: 22 },
+  actionItem: { minWidth: 42, minHeight: 42, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  actionLabel: { color: '#FFFFFF', fontSize: 9, fontWeight: '600', textShadowColor: '#000000', textShadowRadius: 4 },
   pressed: { opacity: 0.65 },
   footerHint: { paddingTop: 12, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   footerArrow: { color: colors.saffron, fontSize: 15 },

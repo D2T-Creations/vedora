@@ -28,19 +28,20 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="saved"
-        options={{
-          title: 'SAVED',
-          tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' }} tintColor={color} size={21} />,
-        }}
-      />
-      <Tabs.Screen
         name="two"
         options={{
-          title: 'CHAPTERS',
+          title: 'EXPLORE',
           tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'book.closed', android: 'menu_book', web: 'menu_book' }} tintColor={color} size={21} />,
         }}
       />
+      <Tabs.Screen
+        name="me"
+        options={{
+          title: 'ME',
+          tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' }} tintColor={color} size={21} />,
+        }}
+      />
+      <Tabs.Screen name="saved" options={{ href: null }} />
     </Tabs>
   );
 }

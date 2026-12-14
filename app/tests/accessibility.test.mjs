@@ -37,11 +37,10 @@ test('verse content can scroll independently when large text exceeds the card sp
 
 test('reading feed uses constant-time chapter lookup and stable item layout calculations', () => {
   const feed = read('../app/(tabs)/index.tsx');
-  assert.match(feed, /new Map\(chapters\.map\(\(chapter\) => \[chapter\.n, chapter\]\)\)/);
-  assert.match(feed, /chaptersByNumber\.get\(item\.chapter\)/);
   assert.match(feed, /const getFeedItemLayout = useCallback\(/);
   assert.match(feed, /getItemLayout=\{getFeedItemLayout\}/);
-  assert.doesNotMatch(feed, /chapters\.find\(\(entry\) => entry\.n === item\.chapter\)/);
+  assert.match(feed, /pagingEnabled/);
+  assert.doesNotMatch(feed, /OPEN TODAY'S VERSE|PICK UP WHERE YOU LEFT OFF|DAY STREAK/);
   assert.doesNotMatch(feed, /allowFontScaling=\{false\}/);
 });
 
@@ -58,13 +57,13 @@ test('search defers expensive corpus matching and batches virtualized result ren
 });
 
 test('dynamic reading progress and reminder controls provide screen-reader feedback', () => {
-  const home = read('../app/(tabs)/index.tsx');
+  const me = read('../app/(tabs)/me.tsx');
   const settings = read('../app/settings.tsx');
   const saved = read('../app/(tabs)/saved.tsx');
 
-  assert.match(home, /accessibilityLiveRegion="polite"/);
-  assert.match(home, /accessibilityLabel=\{`\$\{readingStats\.todayCount\} of \$\{dailyGoal\} verses read today`\}/);
-  assert.match(home, /goalAdjust: \{ width: 44, height: 44/);
+  assert.match(me, /DAY STREAK/);
+  assert.match(me, /VERSES TODAY/);
+  assert.match(me, /accessibilityRole="link"/);
   assert.match(settings, /accessibilityRole="switch"/);
   assert.match(settings, /accessibilityHint="Schedules or cancels your daily local notification"/);
   assert.match(settings, /accessibilityLiveRegion="polite"/);
