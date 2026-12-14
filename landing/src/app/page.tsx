@@ -127,7 +127,7 @@ function PlayStoreBadge({
     size === "sm"
       ? "px-3.5 py-2 text-xs"
       : size === "lg"
-        ? "px-6 py-3.5 text-sm"
+        ? "px-5 py-3 text-sm sm:px-6 sm:py-3.5"
         : "px-5 py-2.5 text-sm";
 
   return (
@@ -136,7 +136,7 @@ function PlayStoreBadge({
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Get it on Google Play"
-      className={`inline-flex items-center gap-2.5 rounded-full bg-accent font-medium text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover active:translate-y-0 ${paddingClass}`}
+      className={`inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-accent font-medium text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover active:translate-y-0 sm:w-auto ${paddingClass}`}
     >
       <svg
         viewBox="0 0 24 24"
@@ -161,7 +161,7 @@ function HeroVideoShowcase() {
         playsInline
         preload="metadata"
         aria-label="Vedora verse feed preview video"
-        className="max-h-[540px] w-auto max-w-full rounded-[2.25rem] border border-border object-contain shadow-xs"
+        className="max-h-[420px] w-auto max-w-full rounded-[1.75rem] border border-border object-contain shadow-xs sm:max-h-[500px] sm:rounded-[2rem] lg:max-h-[560px] lg:rounded-[2.25rem]"
       />
     </div>
   );
@@ -211,87 +211,89 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div className="min-h-screen overflow-x-clip bg-bg text-ink">
       {/* Sticky Top Navigation */}
       <header className="sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="#" className="font-display text-xl font-medium tracking-tight text-ink">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+          <a href="#" className="shrink-0 font-display text-lg font-medium tracking-tight text-ink sm:text-xl">
             Vedora
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-muted md:flex">
-            <a href="#what-you-get" className="transition-colors hover:text-ink">
+          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-muted md:flex lg:gap-7">
+            <a href="#what-you-get" className="whitespace-nowrap transition-colors hover:text-ink">
               What you get
             </a>
-            <a href="#same-scroll" className="transition-colors hover:text-ink">
+            <a href="#same-scroll" className="whitespace-nowrap transition-colors hover:text-ink">
               Why a feed
             </a>
-            <a href="#questions" className="transition-colors hover:text-ink">
+            <a href="#questions" className="whitespace-nowrap transition-colors hover:text-ink">
               Questions
             </a>
           </nav>
 
-          <PlayStoreBadge size="sm" />
+          <div className="shrink-0">
+            <PlayStoreBadge size="sm" />
+          </div>
         </div>
       </header>
 
       <main>
         {/* Hero Band: Left Editorial Intro + Right Video Showcase */}
-        <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-12 lg:pt-24 lg:pb-28">
-          <div className="text-center lg:col-span-7 lg:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-10 pb-14 sm:gap-12 sm:px-6 sm:pt-14 sm:pb-20 lg:grid-cols-12 lg:pt-24 lg:pb-28">
+          <div className="min-w-0 text-center lg:col-span-7 lg:text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-warm sm:text-xs">
               Calm Verse Feed
             </p>
 
-            <h1 className="mt-4 font-display text-4xl font-normal leading-[1.08] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-3 font-display text-3xl font-normal leading-[1.12] tracking-tight text-ink sm:mt-4 sm:text-5xl lg:text-6xl lg:leading-[1.08]">
               Turn your restless scroll into two quiet minutes.
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:mt-5 sm:text-lg lg:mx-0">
               Read one verse at a time in a vertical feed. Tap any verse to see
               plain meaning, original terms, historical context, and a daily reflection.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center lg:justify-start">
               <PlayStoreBadge size="lg" />
               <a
                 href="#feed-preview"
-                className="rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-elevated active:translate-y-0"
+                className="inline-flex items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-elevated active:translate-y-0"
               >
                 Preview a verse
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <HeroVideoShowcase />
           </div>
         </section>
 
         {/* Interactive Feed Preview Stage */}
-        <section id="feed-preview" className="border-t border-border py-16 lg:py-20">
-          <div className="mx-auto max-w-xl px-6">
-            <div className="rounded-3xl border border-border bg-surface p-5 shadow-xs transition-shadow duration-300 hover:shadow-md sm:p-7">
-              <div className="flex items-center justify-between border-b border-border-soft pb-4">
+        <section id="feed-preview" className="border-t border-border py-14 sm:py-16 lg:py-20">
+          <div className="mx-auto max-w-xl px-4 sm:px-6">
+            <div className="rounded-2xl border border-border bg-surface p-4 shadow-xs transition-shadow duration-300 hover:shadow-md sm:rounded-3xl sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-soft pb-3.5 sm:pb-4">
                 <div
                   key={`meta-${verse.id}-${transitionKey}`}
-                  className="animate-verse-enter flex items-center gap-2 text-xs"
+                  className="animate-verse-enter flex min-w-0 items-center gap-2 text-xs"
                 >
-                  <span className="rounded-full bg-warm-soft px-2.5 py-1 font-medium text-warm">
+                  <span className="shrink-0 rounded-full bg-warm-soft px-2.5 py-1 font-medium text-warm">
                     Gita {verse.ref}
                   </span>
-                  <span className="text-muted">{verse.chapter}</span>
+                  <span className="truncate text-muted">{verse.chapter}</span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <span className="mr-1.5 text-xs tabular-nums text-faint">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="mr-1 text-xs tabular-nums text-faint sm:mr-1.5">
                     {index + 1} / {VERSES.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => move(-1)}
                     aria-label="Previous verse"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0 sm:h-8 sm:w-8"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -299,22 +301,22 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => move(1)}
                     aria-label="Next verse"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-ink/30 hover:bg-elevated active:translate-y-0 sm:h-8 sm:w-8"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div key={`body-${verse.id}-${transitionKey}`} className="animate-verse-enter pt-6">
+              <div key={`body-${verse.id}-${transitionKey}`} className="animate-verse-enter pt-5 sm:pt-6">
                 <p
                   lang="sa"
-                  className="whitespace-pre-line font-deva text-lg leading-loose text-ink sm:text-xl"
+                  className="whitespace-pre-line font-deva text-base leading-loose text-ink sm:text-xl"
                 >
                   {verse.sanskrit}
                 </p>
 
-                <p className="mt-4 font-display text-lg leading-snug text-ink sm:text-xl">
+                <p className="mt-3.5 font-display text-base leading-snug text-ink sm:mt-4 sm:text-xl">
                   {verse.meaning}
                 </p>
 
@@ -329,21 +331,21 @@ export default function LandingPage() {
               {studyOpen && (
                 <div
                   key={`study-${verse.id}-${studyOpen ? "open" : "closed"}`}
-                  className="animate-study-unfold mt-6 space-y-3 rounded-2xl border border-warm/20 bg-bg p-4 text-xs leading-relaxed transition-colors sm:text-sm"
+                  className="animate-study-unfold mt-5 space-y-2.5 rounded-2xl border border-warm/20 bg-bg p-3.5 text-xs leading-relaxed transition-colors sm:mt-6 sm:space-y-3 sm:p-4 sm:text-sm"
                 >
                   <p className="font-medium text-warm">{verse.keyTerm}</p>
                   <p className="text-muted">{verse.historicalContext}</p>
-                  <p className="border-t border-border-soft pt-3 font-medium text-ink">
+                  <p className="border-t border-border-soft pt-2.5 font-medium text-ink sm:pt-3">
                     Today: {verse.reflection}
                   </p>
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-4 sm:mt-6">
                 <button
                   type="button"
                   onClick={() => setStudyOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3.5 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-elevated"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-sunken px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:bg-elevated sm:py-1.5"
                 >
                   <span>{studyOpen ? "Hide verse study" : "Tap verse to study"}</span>
                   <ChevronDown
@@ -362,7 +364,7 @@ export default function LandingPage() {
                     }}
                     aria-label="Like verse"
                     aria-pressed={Boolean(liked[verse.id])}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 sm:h-8 sm:w-8 ${
                       pulseAction === `like-${verse.id}` ? "animate-badge-pulse" : ""
                     } ${
                       liked[verse.id]
@@ -384,7 +386,7 @@ export default function LandingPage() {
                     }}
                     aria-label="Save verse"
                     aria-pressed={Boolean(saved[verse.id])}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-150 active:scale-95 sm:h-8 sm:w-8 ${
                       pulseAction === `save-${verse.id}` ? "animate-badge-pulse" : ""
                     } ${
                       saved[verse.id]
@@ -402,7 +404,7 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => copyVerse(verse)}
                     aria-label="Copy verse"
-                    className={`flex h-8 items-center gap-1.5 rounded-full border border-border bg-bg px-3 text-xs font-medium text-muted transition-all duration-150 hover:text-ink active:scale-95 ${
+                    className={`flex h-9 items-center gap-1.5 rounded-full border border-border bg-bg px-3 text-xs font-medium text-muted transition-all duration-150 hover:text-ink active:scale-95 sm:h-8 ${
                       pulseAction === `copy-${verse.id}` ? "animate-badge-pulse" : ""
                     }`}
                   >
@@ -425,22 +427,22 @@ export default function LandingPage() {
         </section>
 
         {/* What You Get Band */}
-        <section id="what-you-get" className="border-t border-border bg-surface py-20 lg:py-24">
-          <div className="mx-auto max-w-6xl px-6">
+        <section id="what-you-get" className="border-t border-border bg-surface py-14 sm:py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-warm sm:text-xs">
                 What You Get
               </p>
-              <h2 className="mt-3 font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+              <h2 className="mt-2.5 font-display text-2xl font-normal tracking-tight text-ink sm:mt-3 sm:text-4xl">
                 Everything needed to read and understand.
               </h2>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {CAPABILITIES.map(({ icon: Icon, title, body }) => (
                 <div
                   key={title}
-                  className="group rounded-2xl border border-border bg-bg p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink/20"
+                  className="group rounded-2xl border border-border bg-bg p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink/20 sm:p-6"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-transform duration-200 group-hover:scale-105">
                     <Icon className="h-4 w-4" />
@@ -454,22 +456,22 @@ export default function LandingPage() {
         </section>
 
         {/* Same Scroll, Better Feed Contrast Band */}
-        <section id="same-scroll" className="border-t border-border py-20 lg:py-24">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+        <section id="same-scroll" className="border-t border-border py-14 sm:py-20 lg:py-24">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:items-center">
+            <div className="min-w-0 lg:col-span-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-warm sm:text-xs">
                 Same Scroll · Better Feed
               </p>
-              <h2 className="mt-3 font-display text-3xl font-normal leading-tight tracking-tight text-ink sm:text-4xl">
+              <h2 className="mt-2.5 font-display text-2xl font-normal leading-tight tracking-tight text-ink sm:mt-3 sm:text-4xl">
                 You already know how to scroll. Point your thumb at something calm.
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              <p className="mt-3.5 text-sm leading-relaxed text-muted sm:mt-4 sm:text-base">
                 Instead of opening a dense wall of text or losing an hour to short-form
                 noise, each swipe brings up a single verse with optional context right below.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
               <div className="rounded-2xl border border-border bg-surface p-5 transition-transform duration-200 hover:-translate-y-0.5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-faint">
                   Typical feed
@@ -498,20 +500,20 @@ export default function LandingPage() {
         </section>
 
         {/* Questions Answered Band */}
-        <section id="questions" className="border-t border-border bg-surface py-20 lg:py-24">
-          <div className="mx-auto max-w-3xl px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-warm">
+        <section id="questions" className="border-t border-border bg-surface py-14 sm:py-20 lg:py-24">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-warm sm:text-xs">
               Questions, Answered
             </p>
-            <h2 className="mt-3 font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+            <h2 className="mt-2.5 font-display text-2xl font-normal tracking-tight text-ink sm:mt-3 sm:text-4xl">
               Before you dive in.
             </h2>
 
-            <div className="mt-10 divide-y divide-border border-t border-b border-border">
+            <div className="mt-8 divide-y divide-border border-t border-b border-border sm:mt-10">
               {ANSWERS.map((item, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div key={item.q} className="py-5">
+                  <div key={item.q} className="py-4 sm:py-5">
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
@@ -526,7 +528,7 @@ export default function LandingPage() {
                       />
                     </button>
                     {isOpen && (
-                      <p className="animate-study-unfold mt-3 pr-8 text-sm leading-relaxed text-muted">
+                      <p className="animate-study-unfold mt-3 pr-4 text-sm leading-relaxed text-muted sm:pr-8">
                         {item.a}
                       </p>
                     )}
@@ -538,23 +540,23 @@ export default function LandingPage() {
         </section>
 
         {/* Bottom Closing CTA */}
-        <section className="border-t border-border py-20 text-center">
-          <div className="mx-auto max-w-xl px-6">
-            <h2 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl">
+        <section className="border-t border-border py-14 text-center sm:py-20">
+          <div className="mx-auto max-w-xl px-4 sm:px-6">
+            <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-4xl">
               Your next scroll could be steady and quiet.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
               Get Vedora on Google Play to read verse by verse with study notes on tap.
             </p>
-            <div className="mt-7 flex justify-center">
+            <div className="mt-6 flex flex-col items-stretch sm:mt-7 sm:flex-row sm:justify-center">
               <PlayStoreBadge size="lg" />
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border bg-bg py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-xs text-muted sm:flex-row">
+      <footer className="border-t border-border bg-bg py-6 sm:py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted sm:flex-row sm:gap-4 sm:px-6">
           <span className="font-display text-base text-ink">Vedora</span>
           <a
             href={PLAY_STORE_URL}
